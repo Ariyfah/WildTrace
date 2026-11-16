@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Wildlife Assistant | WildTrace</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo">WildTrace</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/ai" class="active">AI Identification</a>
+        </div>
+    </nav>
+
+    <main class="ai-page">
+        <header class="ai-header">
+            <h1>AI Wildlife Assistant</h1>
+            <p>Upload an animal photo, discover its identity, and ask questions.</p>
+        </header>
+
+        <section class="ai-layout">
+
+            <!-- Image identification -->
+            <div class="ai-panel">
+                <h2>Identify an Animal</h2>
+                <p>Choose a wildlife photo to get started.</p>
+
+                
+                <div class="upload-area">
+                    <span class="upload-icon">📷</span>
+                    <strong>Upload an Animal Photo</strong>
+                    <span>Take a new photo or choose one from your device.</span>
+
+                    <div class="upload-buttons">
+                        <button
+                            type="button"
+                            class="ai-button"
+                            onclick="document.getElementById('camera-upload').click()"
+                        >
+                            📸 Take a Photo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="ai-button"
+                            onclick="document.getElementById('animal-upload').click()"
+                        >
+                            🖼️ Choose from Device
+                        </button>
+                    </div>
+                </div>
+
+                <input
+                    type="file"
+                    id="camera-upload"
+                    accept="image/*"
+                    capture="environment"
+                    hidden
+                >
+
+                <input
+                    type="file"
+                    id="animal-upload"
+                    accept="image/*"
+                    hidden
+                >
+
+
+                <img
+                    id="image-preview"
+                    class="ai-image-preview"
+                    alt="Selected animal preview"
+                    style="display: none;"
+                >
+
+                <button id="identify-button" class="ai-button" disabled>
+                    Identify Animal
+                </button>
+
+                <p id="identify-status" class="ai-status">
+                    Your identification result will appear here.
+                </p>
+            </div>
+
+            <!-- AI chat -->
+            <div class="ai-panel chat-panel">
+                <h2>Chat with WildTrace AI</h2>
+                <p>Ask questions about wildlife and animal conservation.</p>
+
+                <div id="chat-messages" class="chat-messages">
+                    <div class="ai-message">
+                        Hi! Upload an animal photo to get started, or ask me
+                        a wildlife question.
+                    </div>
+                </div>
+
+                <form id="chat-form" class="chat-form">
+                    <input
+                        type="text"
+                        id="chat-input"
+                        placeholder="Ask about wildlife..."
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" class="ai-button">
+                        Send
+                    </button>
+                </form>
+            </div>
+
+        </section>
+    </main>
+    <script>
+        const cameraUpload = document.getElementById("camera-upload");
+        const animalUpload = document.getElementById("animal-upload");
+        const imagePreview = document.getElementById("image-preview");
+        const identifyButton = document.getElementById("identify-button");
+
+        let selectedImage = null;
+
+        function previewImage(file) {
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select an image file.");
+                return;
+            }
+
+            selectedImage = file;
+
+            const imageURL = URL.createObjectURL(file);
+
+            imagePreview.src = imageURL;
+            imagePreview.style.display = "block";
+
+            identifyButton.disabled = false;
+
+            document.getElementById("identify-status").textContent =
+                "Image ready! Click Identify Animal to continue.";
+        }
+
+        cameraUpload.addEventListener("change", function () {
+            previewImage(this.files[0]);
+        });
+
+        animalUpload.addEventListener("change", function () {
+            previewImage(this.files[0]);
+        });
+    </script>
+
+
+</body>
+</html>
