@@ -1,3 +1,23 @@
+/* ============================================================
+   WILDTRACE - STYLE.CSS
+   TABLE OF CONTENTS (Ctrl + F: SECTION 01, SECTION 02, etc.)
+
+   SECTION 01 - Global styles and shared buttons
+   SECTION 02 - Homepage / Start Now!
+   SECTION 03 - Park / Entrance (future additions)
+   SECTION 04 - Animal and plant information popups
+   SECTION 05 - AI guide / image identification
+   SECTION 06 - Legacy search page (temporary)
+   SECTION 07 - Responsive search styles
+
+   Add new rules under their matching section as we build.
+   ============================================================ */
+
+
+/* ============================================================
+   SECTION 01 - GLOBAL STYLES AND SHARED BUTTONS
+   ============================================================ */
+
 /* Basic page style */
 * {
     box-sizing: border-box;
@@ -20,78 +40,8 @@ button,
 input {
     font: inherit;
 }
-/* Navigation bar */
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 60px;
-    background-color: #ffffff;
-    box-shadow: 0 2px 10px rgba(38, 56, 43, 0.08);
-}
 
-nav h2 {
-    margin: 0;
-    font-size: 28px;
-    color: #26382b;
-}
 
-nav a {
-    text-decoration: none;
-    color: #26382b;
-    margin-left: 25px;
-    font-weight: 500;
-    transition: color 0.3s ease;
-}
-
-nav a:hover {
-    color: #719477;
-}
-
-/*Homepage style*/
-.hero {
-    text-align: center;
-    padding: 100px 20px 80px;
-}
-
-.hero h1 {
-    font-size: 55px;
-    line-height: 1.2;
-    margin: 0 0 20px;
-    color: #26382b;
-}
-
-.hero p {
-    font-size: 18px;
-    max-width: 650px;
-    margin: 0 auto 35px;
-    color: #667568;
-}
-
-/* Search bar */
-.search-box{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.search-box input{
-    width: 400px;
-    max-width: 100%;
-    padding: 15px 18px;
-    border: 1px solid #d4dbd2;
-    border-radius: 8px;
-    background-color: #ffffff;
-    font-size: 16px;
-    outline: none;
-}
-
-.search-box input:focus{
-    border-color: #719477;
-    box-shadow: 0 0 0 3px rgba(113,148,119,0.15);
-}
 
 /*Main buttons*/
 button,.btn{
@@ -110,826 +60,147 @@ button:hover,.btn:hover{
     transform: translateY(-2px);
 }
 
-/*AI button*/
-.ai-btn {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 14px 24px;
-    background-color: #719477;
-    color: #ffffff;
-    border-radius: 8px;
-}
-
-.ai-btn:hover {
-    background-color: #405b46;
-}
-
-/* Homepage animal section */
-.animals {
-    padding: 60px;
-    text-align: center;
-    background-color: #ffffff;
-}
-
-.animals h2 {
-    font-size: 32px;
-    margin-bottom: 35px;
-    color: #26382b;
-}
-
-/* Arrange animal cards in a row */
-.animal-container {
-    display: flex;
-    justify-content: center;
-    align-items: stretch;
-    gap: 25px;
-    flex-wrap: wrap;
-}
-
-/* Individual animal card */
-.animal-card {
-    width: 280px;
-    padding: 20px;
-    border-radius: 14px;
-    background-color: #f5f5f0;
-    text-align: left;
-    box-shadow: 0 4px 15px rgba(38, 56, 43, 0.08);
-    transition: transform 0.3s ease,
-                box-shadow 0.3s ease;
-}
-
-.animal-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 22px rgba(38, 56, 43, 0.14);
-}
-
-/* Animal pictures */
-.animal-photo {
-    width: 100%;
-    height: 190px;
-    object-fit: cover;
-    border-radius: 10px;
-    display: block;
-    margin-bottom: 15px;
-}
-
-.animal-card h3 {
-    font-size: 22px;
-    margin: 0 0 10px;
-    color: #26382b;
-}
-
-.animal-card p {
-    font-size: 14px;
-    color: #667568;
-    line-height: 1.7;
-}
-
-/* Search results section */
-.search-results {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 50px 25px;
-}
-
-.search-results h2 {
-    font-size: 30px;
-    color: #26382b;
-    margin-bottom: 25px;
-}
-
-/* One animal result row */
-.animal-result {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 18px;
-    margin-bottom: 15px;
-    background-color: #ffffff;
-    border: 1px solid #e2e8df;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: transform 0.2s ease,
-                box-shadow 0.2s ease;
-}
-
-.animal-result:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(38, 56, 43, 0.1);
-}
-
-/* Picture in the result row */
-.result-image {
-    width: 120px;
-    height: 90px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 8px;
-}
-
-/* Animal names */
-.result-info h3 {
-    margin: 0 0 5px;
-    font-size: 20px;
-    color: #26382b;
-}
-
-.result-info p {
-    margin: 0;
-    color: #667568;
-    font-size: 14px;
-    font-style: italic;
-}
-
-/* When no animals match */
-.no-results {
-    padding: 25px;
-    background-color: #ffffff;
-    border-radius: 10px;
-    color: #667568;
-    text-align: center;
-}
-
-/* Animal details pop-up */
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: 30px 15px;
-    overflow-y: auto;
-    background-color: rgba(20, 35, 25, 0.7);
-}
-
-.modal-content {
-    position: relative;
-    max-width: 700px;
-    margin: 40px auto;
-    padding: 30px;
-    background-color: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
-}
-
-.modal-image {
-    width: 100%;
-    max-height: 320px;
-    object-fit: cover;
-    border-radius: 12px;
-    margin-bottom: 20px;
-}
-
-.modal-content h2 {
-    margin: 0 0 10px;
-    color: #26382b;
-    font-size: 30px;
-}
-
-.modal-content p {
-    color: #58665a;
-    line-height: 1.8;
-}
-
-.modal-close {
-    position: absolute;
-    top: 12px;
-    right: 18px;
-    padding: 5px 12px;
-    background-color: transparent;
-    color: #26382b;
-    font-size: 28px;
-    cursor: pointer;
-}
-
-.modal-close:hover {
-    background-color: #f0f3ed;
-    transform: none;
-}
-
-/* Conservation status label */
-.status-label {
-    display: inline-block;
-    padding: 6px 12px;
-    margin: 5px 0 15px;
-    border-radius: 20px;
-    background-color: #e5eee2;
-    color: #36583b;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-/* Quiz section */
-.quiz-container {
-    max-width: 800px;
-    margin: 50px auto;
-    padding: 35px;
-    background-color: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 5px 20px rgba(38, 56, 43, 0.08);
-}
-
-.quiz-container h2 {
-    margin-top: 0;
-    color: #26382b;
-    font-size: 30px;
-    text-align: center;
-}
-
-.quiz-progress {
-    margin-bottom: 25px;
-    color: #667568;
-    text-align: center;
-    font-size: 14px;
-}
-
-.quiz-question {
-    margin-bottom: 25px;
-    font-size: 21px;
-    font-weight: 600;
-    color: #26382b;
-}
-
-.quiz-image {
-    display: block;
-    width: 100%;
-    max-width: 450px;
-    height: 260px;
-    margin: 0 auto 25px;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-.quiz-options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.quiz-option {
-    padding: 15px;
-    border: 1px solid #dce4d9;
-    border-radius: 10px;
-    background-color: #f5f5f0;
-    color: #26382b;
-    text-align: left;
-    cursor: pointer;
-}
-
-.quiz-option:hover {
-    background-color: #e5eee2;
-}
-
-.quiz-option:disabled {
-    cursor: not-allowed;
-    opacity: 0.75;
-}
-
-.quiz-score {
-    margin-top: 25px;
-    padding: 18px;
-    border-radius: 10px;
-    background-color: #e5eee2;
-    color: #26382b;
-    text-align: center;
-    font-weight: 600;
-}
-
-/* Drawing game section */
-.coloring-container {
-    max-width: 1100px;
-    margin: 40px auto;
-    padding: 30px;
-    background-color: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 5px 20px rgba(38, 56, 43, 0.08);
-}
-
-.coloring-container h2 {
-    color: #26382b;
-    font-size: 30px;
-    text-align: center;
-}
-
-/* Animal information before coloring */
-.animal-intro {
-    padding: 25px;
-    margin-bottom: 25px;
-    background-color: #f5f5f0;
-    border-radius: 12px;
-}
-
-.animal-intro h3 {
-    margin-top: 0;
-    color: #26382b;
-    font-size: 24px;
-}
-
-.animal-intro p {
-    color: #667568;
-    line-height: 1.8;
-}
-
-/* Coloring canvas area */
-.coloring-area {
-    padding: 20px;
-    border: 1px solid #dce4d9;
-    border-radius: 12px;
-    background-color: #fafbf8;
-    text-align: center;
-}
-
-#coloring-canvas {
-    display: block;
-    width: 100%;
-    max-width: 750px;
-    height: auto;
-    margin: 0 auto 20px;
-    border: 1px solid #dce4d9;
-    border-radius: 8px;
-    background-color: #ffffff;
-    touch-action: none;
-}
-
-/* Coloring tools */
-.coloring-tools {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 20px 0;
-}
-
-.color-option {
-    width: 35px;
-    height: 35px;
-    padding: 0;
-    border: 2px solid #dce4d9;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.color-option:hover {
-    transform: scale(1.1);
-}
-
-.color-option.active {
-    outline: 3px solid #719477;
-    outline-offset: 3px;
-}
-
-/* Color picker */
-.color-picker {
-    width: 50px;
-    height: 40px;
-    padding: 3px;
-    border: 1px solid #dce4d9;
-    border-radius: 8px;
-    background-color: #ffffff;
-    cursor: pointer;
-}
-
-/* Game instructions */
-.coloring-instructions {
-    margin-top: 15px;
-    color: #667568;
-    font-size: 14px;
-    text-align: center;
-}
-
-/* Animal study cards section */
-.study-section {
-    max-width: 1200px;
-    margin: 40px auto;
-    padding: 30px;
-}
-
-.study-section h2 {
-    margin-bottom: 30px;
-    color: #26382b;
-    font-size: 32px;
-    text-align: center;
-}
-
-/* Arrange study cards */
-.study-container {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 25px;
-}
-
-/* Individual study card */
-.study-card {
-    overflow: hidden;
-    border-radius: 14px;
-    background-color: #ffffff;
-    box-shadow: 0 4px 15px rgba(38, 56, 43, 0.08);
-    transition: transform 0.3s ease,
-                box-shadow 0.3s ease;
-}
-
-.study-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 22px rgba(38, 56, 43, 0.14);
-}
-
-.study-card img {
-    display: block;
-    width: 100%;
-    height: 210px;
-    object-fit: cover;
-}
-
-.study-card-content {
-    padding: 20px;
-}
-
-.study-card-content h3 {
-    margin: 0 0 5px;
-    color: #26382b;
-    font-size: 21px;
-}
-
-.study-card-content .scientific-name {
-    margin: 0 0 15px;
-    color: #719477;
-    font-size: 14px;
-    font-style: italic;
-}
-
-.study-card-content p {
-    margin: 8px 0;
-    color: #667568;
-    font-size: 14px;
-    line-height: 1.7;
-}
-
-.study-card .status-label {
-    margin-top: 10px;
-}
-
-/* Responsive design for tablets and smaller screens */
-@media (max-width: 900px) {
-    nav {
-        padding: 20px 30px;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    nav a {
-        margin-left: 10px;
-    }
-
-    .hero h1 {
-        font-size: 42px;
-    }
-
-    .animals {
-        padding: 40px 20px;
-    }
-
-    .study-container {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .coloring-container {
-        margin: 25px 15px;
-        padding: 20px;
-    }
-}
-
-/* Responsive design for mobile phones */
-@media (max-width: 600px) {
-    nav {
-        flex-direction: column;
-        padding: 20px 15px;
-    }
-
-    nav div {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    nav a {
-        margin-left: 0;
-        font-size: 14px;
-    }
-
-    .hero {
-        padding: 60px 20px;
-    }
-
-    .hero h1 {
-        font-size: 34px;
-    }
-
-    .hero p {
-        font-size: 16px;
-    }
-
-    .search-box {
-        flex-direction: column;
-    }
-
-    .search-box input {
-        width: 100%;
-    }
-
-    .study-container {
-        grid-template-columns: 1fr;
-    }
-
-    .study-section {
-        padding: 20px;
-    }
-
-    .animal-result {
-        gap: 12px;
-        padding: 12px;
-    }
-
-    .result-image {
-        width: 85px;
-        height: 75px;
-    }
-
-    .quiz-container {
-        margin: 20px 12px;
-        padding: 20px;
-    }
-
-    .quiz-options {
-        grid-template-columns: 1fr;
-    }
-
-    .modal-content {
-        padding: 22px;
-    }
-
-    .coloring-container {
-        padding: 15px;
-    }
-
-    .coloring-area {
-        padding: 10px;
-    }
-
-    .coloring-tools {
-        gap: 10px;
-    }
-}
-
-/* Country autocomplete suggestions */
-.search-wrapper {
-    position: relative;
-    width: 400px;
-    max-width: 100%;
-}
-
-.search-wrapper input {
-    width: 100%;
-}
-
-.suggestions-list {
-    position: absolute;
-    top: calc(100% + 5px);
-    left: 0;
-    right: 0;
-    z-index: 100;
-    max-height: 220px;
-    overflow-y: auto;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background-color: #ffffff;
-    border: 1px solid #d4dbd2;
-    border-radius: 8px;
-    box-shadow: 0 5px 15px rgba(38, 56, 43, 0.12);
-}
-
-.suggestions-list li {
-    padding: 12px 16px;
-    color: #26382b;
-    text-align: left;
-    cursor: pointer;
-}
-
-.suggestions-list li:hover {
-    background-color: #e5eee2;
-}
-
-/* Helpful messages */
-.empty-message {
-    padding: 25px;
-    color: #667568;
-    text-align: center;
-}
-
-/* General page spacing */
-section {
-    scroll-margin-top: 25px;
-}
-
-img {
-    max-width: 100%;
-}
-
-
-/* Animal details popup improvements */
-#animal-modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 24px;
-    background: rgba(0, 0, 0, 0.65);
-    align-items: center;
-    justify-content: center;
-    overflow-y: auto;
-}
-
-#animal-modal .modal-content {
-    position: relative;
-    width: 100%;
-    max-width: 800px;
-    max-height: 90vh;
-    overflow-y: auto;
-    margin: auto;
-    padding: 32px;
-    background: #fffdf5;
-    border-radius: 16px;
-    box-sizing: border-box;
-    color: #263b2b;
-}
-
-#animal-modal .modal-close {
-    position: sticky;
-    top: 0;
-    float: right;
-    z-index: 2;
-    width: 42px;
-    height: 42px;
-    margin: -12px -12px 8px 12px;
-    border: none;
-    border-radius: 50%;
-    background: #244b35;
-    color: white;
-    font-size: 30px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-#animal-modal .modal-close:hover {
-    background: #173324;
-}
-
-#animal-modal .modal-image {
-    display: block;
-    width: 100%;
-    max-height: 350px;
-    object-fit: contain;
-    border-radius: 12px;
-    margin-bottom: 20px;
-}
-
-#animal-modal h2 {
-    margin-top: 12px;
-    margin-bottom: 8px;
-}
-
-#animal-modal p {
-    line-height: 1.7;
-    overflow-wrap: anywhere;
-    margin: 10px 0;
-}
-
-#animal-modal strong {
-    color: #244b35;
-}
-
-@media (max-width: 600px) {
-    #animal-modal {
-        padding: 12px;
-    }
-
-    #animal-modal .modal-content {
-        padding: 22px;
-        max-height: 94vh;
-    }
-
-    #animal-modal .modal-image {
-        max-height: 240px;
-    }
-}
-
-/* Center both animal names in the popup */
-#animal-modal #modal-name {
-    text-align: center;
-    width: 100%;
-}
-
-#animal-modal p:has(#modal-scientific) {
-    text-align: center;
-    width: 100%;
-    margin-top: 0;
-    margin-bottom: 24px;
-}
-
-
-/* AI Wildlife Assistant page */
-.ai-page {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 40px 24px 60px;
-}
-
-.ai-header {
-    text-align: center;
-    margin-bottom: 35px;
-}
-
-.ai-header h1 {
-    color: #244b35;
-    margin-bottom: 12px;
-}
-
-.ai-header p {
-    color: #647568;
-}
-
-.ai-layout {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
-    align-items: stretch;
-}
-
-.ai-panel {
-    background: #fffdf5;
-    padding: 28px;
-    border-radius: 16px;
-    box-shadow: 0 5px 22px rgba(0, 0, 0, 0.07);
-    min-width: 0;
-}
-
-.ai-panel h2 {
-    color: #244b35;
-    margin-top: 0;
-}
-
-.upload-area {
-    min-height: 170px;
-    border: 2px dashed #9aae9c;
-    border-radius: 12px;
+/* ============================================================
+   SECTION 02 - HOMEPAGE / START NOW BUTTON
+   ============================================================ */
+
+.start-screen {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin: 22px 0;
-    cursor: pointer;
-    color: #244b35;
-    background: #f5f7f0;
     text-align: center;
-    padding: 20px;
+    padding: 24px;
+    background: #dcefd8;
+}
+.start-screen h1 {
+    font-size: clamp(42px, 8vw, 72px);
+    color: #245c3b;
+    margin: 0 0 10px;
+}
+.start-screen p {
+    font-size: 20px;
+    color: #456b50;
+    margin: 0 0 30px;
+}
+.play-btn {
+    display: inline-block;
+    padding: 15px 45px;
+    background: #2e7d32;
+    color: white;
+    text-decoration: none;
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 12px;
+    transition: background-color .2s, transform .2s;
 }
 
-.upload-area:hover {
-    background: #eaf0e7;
+.play-btn:hover {
+    background-color: #245c3b;
+    transform: translateY(-2px);
+}
+
+
+/* ============================================================
+   SECTION 03 - PARK / ENTRANCE
+   ============================================================ */
+
+
+/* ============================================================
+   SECTION 04 - ANIMAL AND PLANT INFORMATION POPUPS
+   ============================================================ */
+
+
+/* ============================================================
+   SECTION 05 - AI GUIDE / IMAGE IDENTIFICATION
+   ============================================================ */
+
+.ai-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+}
+
+.ai-header {
+    margin-bottom: 25px;
+}
+
+.ai-header h1 {
+    color: #244b35;
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.ai-header p {
+    color: #667568;
+    font-size: 14px;
+    margin: 0;
+}
+
+.ai-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.ai-panel {
+    min-width: 0;
+    background-color: white;
+    padding: 20px;
+    border: 1px solid #dce5d8;
+    border-radius: 15px;
+}
+
+.ai-panel h2 {
+    font-size: 20px;
+    color: #244b35;
+    margin-top: 0;
+}
+
+.ai-panel p {
+    font-size: 14px;
+    color: #667568;
+}
+
+/* Upload area */
+
+.upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    background-color: #f1f6ed;
+    border: 2px dashed #a6cb8b;
+    border-radius: 12px;
+    text-align: center;
 }
 
 .upload-icon {
-    font-size: 34px;
+    font-size: 35px;
 }
 
-.ai-image-preview {
-    display: block;
+.upload-area span {
+    font-size: 14px;
+}
+
+.upload-area .upload-icon {
+    font-size: 35px;
+}
+
+.upload-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     width: 100%;
-    max-height: 280px;
-    object-fit: contain;
-    border-radius: 12px;
-    margin: 20px 0;
 }
 
 .ai-button {
-    background: #244b35;
-    color: white;
-    border: none;
+    padding: 10px 15px;
+    font-size: 14px;
     border-radius: 8px;
-    padding: 12px 20px;
-    cursor: pointer;
-    font-size: 15px;
-}
-
-.ai-button:hover:not(:disabled) {
-    background: #173324;
+    background-color: #416b49;
 }
 
 .ai-button:disabled {
@@ -937,77 +208,160 @@ img {
     cursor: not-allowed;
 }
 
+#identify-button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+.ai-image-preview {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
 .ai-status {
-    margin-top: 18px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
+    background-color: #f1f6ed;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+/* Chat area */
+
+.chat-panel {
+    display: flex;
+    flex-direction: column;
 }
 
 .chat-messages {
-    height: 350px;
+    flex: 1;
+    min-height: 200px;
+    max-height: 350px;
     overflow-y: auto;
-    padding: 16px;
-    background: #f5f7f0;
-    border-radius: 12px;
-    margin: 20px 0;
-}
-
-.ai-message,
-.user-message {
-    padding: 12px 14px;
-    border-radius: 12px;
-    margin-bottom: 12px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
+    background-color: #f1f6ed;
+    padding: 12px;
+    border-radius: 10px;
 }
 
 .ai-message {
-    background: #e4ebdf;
-    color: #263b2b;
-    margin-right: 20px;
-}
-
-.user-message {
-    background: #244b35;
-    color: white;
-    margin-left: 20px;
+    background-color: #dcefd8;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 14px;
 }
 
 .chat-form {
     display: flex;
-    gap: 10px;
+    gap: 8px;
+    margin-top: 15px;
 }
 
 .chat-form input {
     flex: 1;
     min-width: 0;
-    padding: 12px;
-    border: 1px solid #cbd5c9;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b9cbb6;
     border-radius: 8px;
+    font-size: 14px;
 }
 
-@media (max-width: 750px) {
+/* Smaller screens */
+
+@media (max-width: 650px) {
     .ai-layout {
         grid-template-columns: 1fr;
     }
 
     .ai-page {
-        padding: 28px 16px;
-    }
-
-    .ai-panel {
-        padding: 20px;
+        padding: 15px;
     }
 }
 
-.upload-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 18px;
+/* ============================================================
+   SECTION 08 - WORDLE MINI-GAME
+   ============================================================ */
+
+.wordle-screen {
+    min-height: 100vh;
+    background-color: #e8f5e9;
+    text-align: center;
+    padding-bottom: 30px;
 }
 
-.upload-buttons .ai-button {
+.wordle-header {
+    position: relative;
+    background-color: #244b35;
+    color: white;
+    padding: 15px;
+}
+
+.wordle-header h1 {
     margin: 0;
+    font-size: 26px;
+}
+
+.wordle-header button {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#gameBoard {
+    display: grid;
+    grid-template-columns: repeat(5, 55px);
+    gap: 8px;
+    justify-content: center;
+    margin: 30px auto;
+}
+
+.cell {
+    width: 55px;
+    height: 55px;
+    border: 2px solid #b9cbb6;
+    border-radius: 8px;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.cell.correct {
+    background-color: #508b53;
+    border-color: #508b53;
+    color: white;
+}
+
+.cell.semi-correct {
+    background-color: #d9ad45;
+    border-color: #d9ad45;
+    color: white;
+}
+
+.cell.incorrect {
+    background-color: #808780;
+    border-color: #808780;
+    color: white;
+}
+
+#guessInput {
+    width: 200px;
+    padding: 12px;
+    border: 2px solid #a6cb8b;
+    border-radius: 8px;
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 22px;
+    letter-spacing: 5px;
+}
+
+.wordle-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
 }

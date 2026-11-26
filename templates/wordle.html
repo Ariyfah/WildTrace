@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Wordle Game</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    </head>
+    <body>
+        <main class="wordle-screen">
+            <header class="wordle-header">
+                <button onclick="window.location.href='/park'">
+                    Back
+                </button>
+
+                <h1>WildTrace - Wordle</h1>
+            </header>
+
+            <div id="gameBoard"></div>
+            <input type="text" id="guessInput" maxlength="5">
+            <div class="wordle-buttons">
+                <button id="guessBtn">Guess</button>  
+                <button id="restartBtn">Restart</button> 
+            </div>
+             
+        </main>
+        <script src="{{ url_for('static', filename='js/wordle.js') }}"></script>
+    </body>
+</html>

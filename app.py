@@ -23,24 +23,8 @@ def get_db_connection():
 
 @app.route("/")
 def home():
-    db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    return render_template("index.html")
 
-    try:
-        cursor.execute(
-            "SELECT * FROM animals ORDER BY RAND() LIMIT 3"
-        )
-        animals = cursor.fetchall()
-
-    finally:
-        cursor.close()
-        db.close()
-
-    return render_template(
-        "index.html",
-        animals=animals,
-        search=""
-    )
 
 
 @app.route("/search")
@@ -77,6 +61,10 @@ def ai_page():
 @app.route("/park")
 def park():
     return render_template("park.html")
+
+@app.route("/wordle")
+def wordle():
+    return render_template("wordle.html")
 
 @app.route("/api/animals")
 def get_animals():
