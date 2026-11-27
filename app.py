@@ -7,7 +7,7 @@ from flask import Flask, render_template, request, redirect, jsonify, url_for
 import mysql.connector
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 
 app = Flask(__name__)
 
@@ -18,6 +18,14 @@ def get_db_connection():
         user="root",
         password=os.getenv("DB_PASSWORD"),
         database="wildtrace"
+    )
+    
+def get_recipe_db_connection():
+    return mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password=os.getenv("DB_PASSWORD"),
+        database="RecipeBox"
     )
 
 
@@ -157,8 +165,62 @@ def identify_animal():
         return {
             "error": "Something went wrong while identifying the image."
         }, 500
-        
+
+
+@app.route("/api/recipes")
+def get_recipes():
+    conn = get_recipe_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT Recipes.*, Categories.category_name
+        FROM Recipes
+        JOIN Categories
+        ON Recipes.category_id = Categories.category_id
+    """)
+
+    recipes = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return jsonify(recipes)
+
+@app.route("/api/recipes/<int:recipe_id>/ingredients")
+def get_recipe_ingredients(recipe_id):
+    conn = get_recipe_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT Ingredients.ingredient_name,
+               Recipe_Ingredients.quantity,
+               Recipe_Ingredients.unit
+        FROM Recipe_Ingredients
+        JOIN Ingredients
+        ON Recipe_Ingredients.ingredient_id = Ingredients.ingredient_id
+        WHERE Recipe_Ingredients.recipe_id = %s
+    """, (recipe_id,))
+
+    ingredients = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return jsonify(ingredients)
+
+@app.route("/api/plants")
+def get_plants():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM plants")
+    plants = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return jsonify(plants)
+  
 if __name__ == "__main__":
     app.run(debug=True)
-
 

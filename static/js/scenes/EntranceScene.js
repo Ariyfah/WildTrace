@@ -6,6 +6,7 @@ class EntranceScene extends Phaser.Scene{
     
 
     create(){
+        sessionStorage.setItem("currentScene", "EntranceScene");
         //Grass
         this.cameras.main.setBackgroundColor('#a6cb8b');
         //walking path
@@ -48,6 +49,15 @@ class EntranceScene extends Phaser.Scene{
         this.add.rectangle(810, 300, 170, 40, 0x416b49);
 
         this.add.text(810, 300, "GREENHOUSE →", {
+            fontSize: "16px",
+            fontStyle: "bold",
+            color: "#ffffff"
+        }).setOrigin(0.5);
+
+        // To Food Gallery
+        this.add.rectangle(110, 300, 190, 40, 0x416b49);
+
+        this.add.text(110, 300, "← FOOD GALLERY", {
             fontSize: "16px",
             fontStyle: "bold",
             color: "#ffffff"
@@ -173,6 +183,11 @@ class EntranceScene extends Phaser.Scene{
         // Enter Greenhouse
         if (this.player.x >= 875 && this.player.y >= 245 && this.player.y <= 355) {
             this.scene.start("GreenhouseScene");
+        }
+
+        // Enter Food Gallery
+        if (this.player.x <= 25 && this.player.y >= 245 && this.player.y <= 355) {
+            this.scene.start("FoodScene");
         }
     }
 
