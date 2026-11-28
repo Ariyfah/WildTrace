@@ -30,7 +30,7 @@ class EntranceScene extends Phaser.Scene{
         this.createTree(850, 550);
         this.createTree(600, 550);
 
-        // AI Guide
+        // Park Guide
         this.createGuide(570, 400);  
         
         // Wordle stall
@@ -112,7 +112,7 @@ class EntranceScene extends Phaser.Scene{
         guide.setInteractive({ useHandCursor: true });
 
         guide.on("pointerdown", () => {
-            document.getElementById("ai-popup").showModal();
+            document.getElementById("guide-popup").showModal();
         });
     }
 
@@ -151,7 +151,7 @@ class EntranceScene extends Phaser.Scene{
 
 
     update(time, delta) {
-        if (document.getElementById("ai-popup").open) return;
+        if (document.querySelector("dialog[open]")) return;
         const speed = 200;
         const distance = speed * (delta / 1000);
 

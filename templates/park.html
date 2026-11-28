@@ -86,49 +86,55 @@
                 font-weight: bold;
             }
 
-            /* AI Guide Popup */
-            #ai-popup {
-                width: 90%;
-                max-width: 1000px;
-                height: 85vh;
-                padding: 0;
+            /* PARK GUIDE POPUP */
+            #guide-popup {
+                width: 550px;
+                max-width: 85%;
+                max-height: 85vh;
+                padding: 25px;
                 border: none;
                 border-radius: 15px;
-                overflow: hidden;
-                background-color: #f5f5f0;
-                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+                background: #f5f5f0;
+                color: #26382b;
+                overflow-y: auto;
             }
 
-            /* Dark background behind popup */
-            #ai-popup::backdrop {
-                background-color: rgba(0, 0, 0, 0.5);
+            #guide-popup::backdrop {
+                background: rgba(0, 0, 0, 0.5);
             }
 
-            /* AI page inside popup */
-            #ai-popup iframe {
-                width: 100%;
-                height: 100%;
-                border: none;
+            #guide-popup h2 {
+                color: #244b35;
             }
 
-            /* Close button */
-            #close-ai {
-                position: absolute;
-                top: 12px;
-                right: 15px;
-                width: 35px;
-                height: 35px;
-                border: none;
-                border-radius: 50%;
-                background-color: #244b35;
-                color: white;
-                font-size: 18px;
+            #guide-answer {
+                background: #e1efd9;
+                padding: 20px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+                text-align: left;
+                line-height: 1.6;
+            }
+
+            .guide-questions {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .guide-questions button {
+                padding: 12px 15px;
+                background: white;
+                color: #244b35;
+                border: 1px solid #a6cb8b;
+                border-radius: 8px;
+                text-align: left;
+                font-size: 15px;
                 cursor: pointer;
-                z-index: 10;
             }
 
-            #close-ai:hover {
-                background-color: #719477;
+            .guide-questions button:hover {
+                background: #dcefd8;
             }
 
             #animal-popup {
@@ -424,15 +430,46 @@
         </div>
         <div id="game-container"></div>
 
-        <!-- AI Guide Popup -->
-        <dialog id="ai-popup">
+        <!-- PARK GUIDE POPUP -->
+        <dialog id="guide-popup">
 
-            <button id="close-ai"
-                onclick="document.getElementById('ai-popup').close()">
+            <button class="close-help"
+                onclick="document.getElementById('guide-popup').close()">
                 ✕
             </button>
 
-            <iframe src="/ai" title="AI Wildlife Guide"></iframe>
+            <h2>WildTrace Park Guide</h2>
+
+            <div id="guide-answer">
+                Hello! Welcome to WildTrace.
+                What would you like to know?
+            </div>
+
+            <div class="guide-questions">
+                <button onclick="guideAnswer('controls')">
+                    How do I play?
+                </button>
+
+                <button onclick="guideAnswer('interact')">
+                    How do I interact with objects?
+                </button>
+
+                <button onclick="guideAnswer('areas')">
+                    What areas can I visit?
+                </button>
+
+                <button onclick="guideAnswer('wildlife')">
+                    What can I learn about wildlife?
+                </button>
+
+                <button onclick="guideAnswer('food')">
+                    Where can I discover Malaysian food?
+                </button>
+
+                <button onclick="guideAnswer('games')">
+                    Are there any mini-games?
+                </button>
+            </div>
 
         </dialog>
 
@@ -580,7 +617,7 @@
             <h3>Mini-Games</h3>
             <p>Visit the Wordle stall at the Entrance Plaza to play.</p>
 
-            <h3>AI Wildlife Guide</h3>
+            <h3>Park Guide</h3>
             <p>Visit the guide at the Entrance Plaza.</p>
 
             <h3>Navigation</h3>
@@ -592,7 +629,32 @@
             document.getElementById("help-btn").onclick = () => {
                 document.getElementById("help-popup").showModal();
             };
+
+            const guideAnswers = {
+                controls: "Use the Arrow Keys or WASD to move around the park. Follow the signboards to visit different areas.",
+
+                interact: "Click on animals, plants, food stalls or other interactive objects to learn more about them.",
+
+                areas: "WildTrace has seven areas: Entrance Plaza, Forest Zone, Birdhouse, Reptile Zone, Marine Zone, Flora Greenhouse and Food Gallery.",
+
+                wildlife: "You can discover Malaysian animals and plants, including their scientific names, habitats, conservation status and interesting facts.",
+
+                food: "Visit the Food Gallery to discover 25 Malaysian recipes from five different food categories.",
+
+                games: "Visit the Wordle stall at the Entrance Plaza. Try to guess the hidden five-letter word within six attempts."
+            };
+
+            function guideAnswer(topic) {
+                document.getElementById("guide-answer").textContent =
+                    guideAnswers[topic];
+            }
+
+            document.getElementById("guide-popup").addEventListener("close", () => {
+                document.getElementById("guide-answer").textContent =
+                    "Hello! Welcome to WildTrace. What would you like to know?";
+            });
         </script>
+
         <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
         <script src="{{ url_for('static', filename='js/scenes/EntranceScene.js') }}"></script>
         <script src="{{ url_for('static', filename='js/scenes/WildlifeScene.js') }}"></script>

@@ -1,21 +1,6 @@
-/* ============================================================
-   WILDTRACE - STYLE.CSS
-   TABLE OF CONTENTS (Ctrl + F: SECTION 01, SECTION 02, etc.)
-
-   SECTION 01 - Global styles and shared buttons
-   SECTION 02 - Homepage / Start Now!
-   SECTION 03 - Park / Entrance (future additions)
-   SECTION 04 - Animal and plant information popups
-   SECTION 05 - AI guide / image identification
-   SECTION 06 - Legacy search page (temporary)
-   SECTION 07 - Responsive search styles
-
-   Add new rules under their matching section as we build.
-   ============================================================ */
-
 
 /* ============================================================
-   SECTION 01 - GLOBAL STYLES AND SHARED BUTTONS
+   GLOBAL STYLES AND SHARED BUTTONS
    ============================================================ */
 
 /* Basic page style */
@@ -61,7 +46,7 @@ button:hover,.btn:hover{
 }
 
 /* ============================================================
-   SECTION 02 - HOMEPAGE / START NOW BUTTON
+   HOMEPAGE / START NOW BUTTON
    ============================================================ */
 
 .start-screen {
@@ -102,185 +87,9 @@ button:hover,.btn:hover{
 }
 
 
-/* ============================================================
-   SECTION 03 - PARK / ENTRANCE
-   ============================================================ */
-
 
 /* ============================================================
-   SECTION 04 - ANIMAL AND PLANT INFORMATION POPUPS
-   ============================================================ */
-
-
-/* ============================================================
-   SECTION 05 - AI GUIDE / IMAGE IDENTIFICATION
-   ============================================================ */
-
-.ai-page {
-    max-width: 1100px;
-    margin: auto;
-    padding: 25px;
-}
-
-.ai-header {
-    margin-bottom: 25px;
-}
-
-.ai-header h1 {
-    color: #244b35;
-    font-size: 28px;
-    margin: 0 0 8px;
-}
-
-.ai-header p {
-    color: #667568;
-    font-size: 14px;
-    margin: 0;
-}
-
-.ai-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.ai-panel {
-    min-width: 0;
-    background-color: white;
-    padding: 20px;
-    border: 1px solid #dce5d8;
-    border-radius: 15px;
-}
-
-.ai-panel h2 {
-    font-size: 20px;
-    color: #244b35;
-    margin-top: 0;
-}
-
-.ai-panel p {
-    font-size: 14px;
-    color: #667568;
-}
-
-/* Upload area */
-
-.upload-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 20px;
-    background-color: #f1f6ed;
-    border: 2px dashed #a6cb8b;
-    border-radius: 12px;
-    text-align: center;
-}
-
-.upload-icon {
-    font-size: 35px;
-}
-
-.upload-area span {
-    font-size: 14px;
-}
-
-.upload-area .upload-icon {
-    font-size: 35px;
-}
-
-.upload-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-}
-
-.ai-button {
-    padding: 10px 15px;
-    font-size: 14px;
-    border-radius: 8px;
-    background-color: #416b49;
-}
-
-.ai-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-#identify-button {
-    width: 100%;
-    margin-top: 15px;
-}
-
-.ai-image-preview {
-    width: 100%;
-    max-height: 200px;
-    object-fit: contain;
-    border-radius: 10px;
-    margin-top: 15px;
-}
-
-.ai-status {
-    background-color: #f1f6ed;
-    padding: 12px;
-    border-radius: 8px;
-}
-
-/* Chat area */
-
-.chat-panel {
-    display: flex;
-    flex-direction: column;
-}
-
-.chat-messages {
-    flex: 1;
-    min-height: 200px;
-    max-height: 350px;
-    overflow-y: auto;
-    background-color: #f1f6ed;
-    padding: 12px;
-    border-radius: 10px;
-}
-
-.ai-message {
-    background-color: #dcefd8;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 14px;
-}
-
-.chat-form {
-    display: flex;
-    gap: 8px;
-    margin-top: 15px;
-}
-
-.chat-form input {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #b9cbb6;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-/* Smaller screens */
-
-@media (max-width: 650px) {
-    .ai-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .ai-page {
-        padding: 15px;
-    }
-}
-
-/* ============================================================
-   SECTION 08 - WORDLE MINI-GAME
+   WORDLE MINI-GAME
    ============================================================ */
 
 .wordle-screen {
