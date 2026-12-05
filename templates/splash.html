@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>River Escape Game</title>
+        <link rel="stylesheet" href="css/style.css">
+        <link rel="stylesheet" href="css/riverEscape.css">
+
+    </head>
+    <body onload="startGame()">
+        <main class="river-escape-screen">
+            <header class="main-island-header">
+                <button onclick="window.location.href='island.html'">
+                    Back
+                </button>
+
+                <h1>TropiQuest - River Escape</h1>
+
+                <div class="coin-display">
+                    🪙 <span id="coinCount" class="coin-amount">500</span>
+                </div>
+            </header>
+            <div id="game-container"></div>
+
+            <div class="riverEscapeBtn">
+                <button id="startPauseBtn">Pause</button>  
+                <button id="restartBtn">Restart</button>
+            </div>
+
+            <p class="instructions">Use arrow keys to move and avoid the logs.</p>
+             
+        </main>
+        <script src="js/main.js"></script>
+        <Script src="js/riverEscape.js"></Script>
+    </body>
+</html>
