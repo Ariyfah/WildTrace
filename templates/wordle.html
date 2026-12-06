@@ -3,28 +3,48 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Wordle Game</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
+        <title>Wordle Game</title>
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     </head>
+
     <body>
         <main class="wordle-screen">
-            <header class="wordle-header">
-                <button onclick="window.location.href='/park'">
-                    Back
-                </button>
 
+            <header class="wordle-header">
+                <button onclick="backToPark()">Back</button>
                 <h1>WildTrace - Wordle</h1>
             </header>
 
             <div id="gameBoard"></div>
-            <input type="text" id="guessInput" maxlength="5">
+
+            <input type="text"
+                id="guessInput"
+                maxlength="5"
+                autocomplete="off">
+
             <div class="wordle-buttons">
-                <button id="guessBtn">Guess</button>  
-                <button id="restartBtn">Restart</button> 
+                <button id="guessBtn">Guess</button>
+                <button id="restartBtn">Restart</button>
             </div>
-             
+
         </main>
+
+        <script>
+            function backToPark() {
+                if (
+                    window.self !== window.parent &&
+                    typeof window.parent.closeMiniGame === "function"
+                ) {
+                    window.parent.closeMiniGame();
+                } else {
+                    window.location.href = "/park";
+                }
+            }
+        </script>
+
         <script src="{{ url_for('static', filename='js/wordle.js') }}"></script>
+
     </body>
 </html>

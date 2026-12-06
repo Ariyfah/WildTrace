@@ -3,7 +3,7 @@ class FoodScene extends Phaser.Scene {
         super("FoodScene");
     }
 
-    create() {
+    create(data = {}) {
         sessionStorage.setItem("currentScene", "FoodScene");
 
         document.getElementById("location-name").textContent = "Malaysian Food Gallery";
@@ -34,6 +34,8 @@ class FoodScene extends Phaser.Scene {
         }).setOrigin(0.5);
 
         this.stallBounds = [];
+        this.interactables = [];
+        this.interactionPending = false;
 
         // Food stalls
         this.createFoodStall(195, 140, "Snacks", 0x658b65);
@@ -42,8 +44,16 @@ class FoodScene extends Phaser.Scene {
         this.createFoodStall(450, 460, "Noodle Dishes", 0xce9b48);
         this.createFoodStall(725, 460, "Main Dishes", 0x9a7658);
 
-        // Human visitor
-        this.player = this.add.container(800, 300);
+        // Player spawn position
+        let spawnX = 850;
+        let spawnY = 300;
+
+        if (data.from === "MarineScene") {
+            spawnX = 450;
+            spawnY = 100;
+        }
+
+        this.player = this.add.container(spawnX, spawnY);
 
         const body = this.add.rectangle(0, 0, 26, 36, 0x3273c8);
         const head = this.add.circle(0, -27, 13, 0xf2c49b);
@@ -53,7 +63,22 @@ class FoodScene extends Phaser.Scene {
 
         // Keyboard controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.keys = this.input.keyboard.addKeys("W,A,S,D");
+        this.keys = this.input.keyboard.addKeys("W,A,S,D,E");
+
+        // Interaction hint
+        this.interactHint = this.add.text(450, 570, "Press E to interact", {
+            fontSize: "16px",
+            color: "#ffffff",
+            backgroundColor: "#244b35",
+            padding: { x: 12, y: 6 }
+        }).setOrigin(0.5)
+        .setDepth(100)
+        .setVisible(false)
+        .setInteractive({ useHandCursor: true });
+
+        this.interactHint.on("pointerdown", () => {
+            this.interactWithNearest();
+        });
     }
 
     createFoodStall(x, y, name, color) {
@@ -105,17 +130,13 @@ class FoodScene extends Phaser.Scene {
             color: "#ffffff"
         }).setOrigin(0.5);
 
-        // Clickable food stall
-        const clickArea = this.add.zone(x, y, 190, 145);
-
-        clickArea.setInteractive({
-            useHandCursor: true
+        // Interactive food stall
+        this.interactables.push({
+            x: x,
+            y: y,
+            name: name,
+            action: () => this.showRecipes(name)
         });
-
-        clickArea.on("pointerdown", () => {
-            this.showRecipes(name);
-        });
-
     }
 
     createFoodDisplay(x, y, name) {
@@ -206,6 +227,10 @@ class FoodScene extends Phaser.Scene {
         }
     }
 
+// ===================================================================
+// FOOD RECIPES
+// ===================================================================
+
     async showRecipes(category) {
         try {
             const response = await fetch("/api/recipes");
@@ -227,18 +252,15 @@ class FoodScene extends Phaser.Scene {
                 const button = document.createElement("button");
                 button.className = "recipe-card";
 
-                const image = document.createElement("img");
-                image.src = "/static/images/recipes/" + recipe.image;
-                image.alt = recipe.recipe_name;
-
                 const name = document.createElement("h3");
                 name.textContent = recipe.recipe_name;
 
                 const time = document.createElement("p");
                 time.textContent = recipe.cooking_time + " minutes";
 
-                button.append(image, name, time);
+                button.append(name, time);
                 recipeList.appendChild(button);
+
                 button.addEventListener("click", () => {
                     this.showRecipeDetails(recipe);
                 });
@@ -257,10 +279,8 @@ class FoodScene extends Phaser.Scene {
         document.getElementById("recipe-details").hidden = false;
 
         // Recipe information
-        document.getElementById("recipe-name").textContent = recipe.recipe_name;
-
-        document.getElementById("recipe-image").src =
-            "/static/images/recipes/" + recipe.image;
+        document.getElementById("recipe-name").textContent =
+            recipe.recipe_name;
 
         document.getElementById("recipe-description").textContent =
             recipe.description;
@@ -319,6 +339,10 @@ class FoodScene extends Phaser.Scene {
         }
     }
 
+// ===================================================================
+// STALL COLLISION
+// ===================================================================
+
     isBlocked(x, y) {
         const playerBounds = new Phaser.Geom.Rectangle(
             x - 13,
@@ -335,30 +359,83 @@ class FoodScene extends Phaser.Scene {
         );
     }
 
+// ===================================================================
+// STALL INTERACTION
+// ===================================================================
+
+    // Find the nearest interactive food stall
+    getNearestInteractable() {
+        let nearest = null;
+        let nearestDistance = 65;
+
+        for (const object of this.interactables) {
+
+            const dx = Math.max(
+                0, Math.abs(this.player.x - object.x) - 95
+            );
+
+            const dy = Math.max(
+                0, Math.abs(this.player.y - object.y) - 72.5
+            );
+
+            const distance = Math.hypot(dx, dy);
+
+            if (distance < nearestDistance) {
+                nearest = object;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    // Interact with the nearest food stall
+    async interactWithNearest() {
+        const nearest = this.getNearestInteractable();
+
+        if (!nearest ||
+            this.interactionPending ||
+            document.querySelector("dialog[open]")) {
+            return;
+        }
+
+        this.interactionPending = true;
+
+        try {
+            await nearest.action();
+        } finally {
+            this.interactionPending = false;
+        }
+    }
+
+// ===================================================================
+// PLAYER MOVEMENT
+// ===================================================================
+
     update(time, delta) {
-        if (document.getElementById("food-popup").open) {
+        if (this.interactionPending || document.querySelector("dialog[open]")) {
             return;
         }
 
         const speed = 200;
-        const distance = speed * (delta / 1000);
+        const distance = speed * (Math.min(delta, 50) / 1000);
 
         let nextX = this.player.x;
         let nextY = this.player.y;
 
-        if (this.cursors.left.isDown || this.keys.A.isDown) {
+        if (this.cursors.left.isDown || this.keys.A.isDown || touchInput.left) {
             nextX -= distance;
         }
 
-        if (this.cursors.right.isDown || this.keys.D.isDown) {
+        if (this.cursors.right.isDown || this.keys.D.isDown || touchInput.right) {
             nextX += distance;
         }
 
-        if (this.cursors.up.isDown || this.keys.W.isDown) {
+        if (this.cursors.up.isDown || this.keys.W.isDown || touchInput.up) {
             nextY -= distance;
         }
 
-        if (this.cursors.down.isDown || this.keys.S.isDown) {
+        if (this.cursors.down.isDown || this.keys.S.isDown || touchInput.down) {
             nextY += distance;
         }
 
@@ -375,12 +452,32 @@ class FoodScene extends Phaser.Scene {
         this.player.x = Phaser.Math.Clamp(this.player.x, 20, 880);
         this.player.y = Phaser.Math.Clamp(this.player.y, 50, 560);
 
+        // Interaction hint
+        const nearest = this.getNearestInteractable();
+
+        if (nearest) {
+            this.interactHint
+                .setPosition(
+                    Phaser.Math.Clamp(this.player.x, 110, 790),
+                    Math.max(20, this.player.y - 65)
+                )
+                .setVisible(true);
+        } else {
+            this.interactHint.setVisible(false);
+        }
+
+        // Press E to interact
+        if (Phaser.Input.Keyboard.JustDown(this.keys.E) && nearest) {
+            this.interactWithNearest();
+            return;
+        }
+
         // Return to Entrance Plaza
         if (this.player.x >= 875 &&
             this.player.y >= 245 &&
             this.player.y <= 355) {
 
-            this.scene.start("EntranceScene");
+            this.scene.start("EntranceScene", {from: "FoodScene"});
         }
 
         // Enter Marine Zone
@@ -388,7 +485,7 @@ class FoodScene extends Phaser.Scene {
             this.player.x >= 390 &&
             this.player.x <= 510) {
 
-            this.scene.start("MarineScene");
+            this.scene.start("MarineScene", {from: "FoodScene"});
         }
     }
 }

@@ -1,17 +1,18 @@
-class EntranceScene extends Phaser.Scene{
-    constructor(){
+class EntranceScene extends Phaser.Scene {
+    constructor() {
         super("EntranceScene");
     }
 
-    
-
-    create(){
+    create(data = {}) {
         sessionStorage.setItem("currentScene", "EntranceScene");
-        //Grass
-        this.cameras.main.setBackgroundColor('#a6cb8b');
-        //walking path
-        this.add.rectangle(450,300,120,600,0xe9d7b3);
-        this.add.rectangle(450,300,900,110,0xe9d7b3);
+        document.getElementById("location-name").textContent = "Entrance Plaza";
+
+        // Grass
+        this.cameras.main.setBackgroundColor("#a6cb8b");
+
+        // Walking path
+        this.add.rectangle(450, 300, 120, 600, 0xe9d7b3);
+        this.add.rectangle(450, 300, 900, 110, 0xe9d7b3);
 
         // Trees
         this.createTree(50, 70);
@@ -30,11 +31,24 @@ class EntranceScene extends Phaser.Scene{
         this.createTree(850, 550);
         this.createTree(600, 550);
 
+        this.interactables = [];
+        this.obstacles = [];
+
         // Park Guide
-        this.createGuide(570, 400);  
-        
+        this.createGuide(570, 400);
+
         // Wordle stall
         this.createStall(180, 150, "WORDLE", 0xe8aa68);
+
+        // RiverEscape stall
+        this.add.ellipse(700, 150, 240, 190, 0x65c3db);
+        this.add.rectangle(700, 220, 50, 70, 0xb99b73);
+
+        for (let y = 190; y < 255; y += 10) {
+            this.add.rectangle(700, y, 50, 2, 0x916746);
+        }
+
+        this.createStall(700, 150, "RIVER ESCAPE", 0x916746);
 
         // Wildlife Park entrance
         this.add.rectangle(450, 25, 160, 40, 0x416b49);
@@ -63,9 +77,23 @@ class EntranceScene extends Phaser.Scene{
             color: "#ffffff"
         }).setOrigin(0.5);
 
+        // Player spawn position
+        let spawnX = 450;
+        let spawnY = 350;
 
-        // Human visitor (temporary character)
-        this.player = this.add.container(450, 350);
+        if (data.from === "WildlifeScene") {
+            spawnX = 450;
+            spawnY = 100;
+        } else if (data.from === "GreenhouseScene") {
+            spawnX = 850;
+            spawnY = 300;
+        } else if (data.from === "FoodScene") {
+            spawnX = 50;
+            spawnY = 300;
+        }
+
+        // Human visitor
+        this.player = this.add.container(spawnX, spawnY);
 
         const body = this.add.rectangle(0, 0, 26, 36, 0x3273c8);
         const head = this.add.circle(0, -27, 13, 0xf2c49b);
@@ -75,9 +103,30 @@ class EntranceScene extends Phaser.Scene{
 
         // Keyboard controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.keys = this.input.keyboard.addKeys("W,A,S,D");
+        this.keys = this.input.keyboard.addKeys("W,A,S,D,E");
 
+        // Interaction hint
+        this.interactHint = this.add.text(450, 570, "Press E to interact", {
+            fontSize: "16px",
+            color: "#ffffff",
+            backgroundColor: "#244b35",
+            padding: { x: 12, y: 6 }
+        }).setOrigin(0.5)
+        .setDepth(100)
+        .setVisible(false)
+        .setInteractive({ useHandCursor: true });
+
+        // Click the interaction hint
+        this.interactHint.on("pointerdown", () => {
+            if (this.interactHint.visible) {
+                this.interactWithNearest();
+            }
+        });
     }
+
+// ===================================================================
+// TREE DESIGN
+// ==================================================================
 
     createTree(x, y) {
         // Shadow
@@ -90,6 +139,10 @@ class EntranceScene extends Phaser.Scene{
         this.add.circle(x, y - 8, 28, 0x508b53);
         this.add.circle(x - 10, y - 18, 18, 0x69a465);
     }
+
+// ===================================================================
+// PARK GUIDE
+// ==================================================================
 
     createGuide(x, y) {
         const guide = this.add.container(x, y);
@@ -108,13 +161,30 @@ class EntranceScene extends Phaser.Scene{
 
         guide.add([legs, body, head, hat, label]);
 
-        guide.setSize(70, 150);
-        guide.setInteractive({ useHandCursor: true });
+        // Guide collision boundary
+        this.obstacles.push(
+            new Phaser.Geom.Rectangle(
+                x - 18,
+                y - 42,
+                36,
+                76
+            )
+        );
 
-        guide.on("pointerdown", () => {
-            document.getElementById("guide-popup").showModal();
+        // Guide interaction
+        this.interactables.push({
+            x: x,
+            y: y,
+            name: "Park Guide",
+            action: () => {
+                document.getElementById("guide-popup").showModal();
+            }
         });
     }
+
+// ===================================================================
+// MINI-GAME STALLS
+// ==================================================================
 
     createStall(x, y, name, color) {
         // Stall shadow
@@ -137,58 +207,184 @@ class EntranceScene extends Phaser.Scene{
             color: "#244b35"
         }).setOrigin(0.5);
 
-        // Clickable area
-        const stallArea = this.add.zone(x, y, 170, 150);
+        // Stall collision boundary
+        this.obstacles.push(
+            new Phaser.Geom.Rectangle(
+                x - 85,
+                y - 73,
+                170,
+                128
+            )
+        );
 
-        stallArea.setInteractive({ useHandCursor: true });
-
-        stallArea.on("pointerdown", () => {
-            if (name === "WORDLE") {
-                window.location.href = "/wordle";
+        // Stall interaction
+        this.interactables.push({
+            x: x,
+            y: y,
+            name: name,
+            action: () => {
+                if (name === "WORDLE") {
+                    openMiniGame("/wordle");
+                } else if (name === "RIVER ESCAPE") {
+                    openMiniGame("/riverEscape");
+                }
             }
         });
     }
 
+// ===================================================================
+// PLAYER COLLISION
+// ==================================================================
+
+    // Check player collision
+    checkCollision(x, y) {
+        const playerBounds = new Phaser.Geom.Rectangle(
+            x - 13,
+            y - 40,
+            26,
+            74
+        );
+
+        return this.obstacles.some(obstacle =>
+            Phaser.Geom.Intersects.RectangleToRectangle(
+                playerBounds,
+                obstacle
+            )
+        );
+    }
+
+// ===================================================================
+// INTERACTION SYSTEM
+// ==================================================================
+
+    // Find the nearest interactive object
+    getNearestInteractable() {
+        let nearest = null;
+        let nearestDistance = 150;
+
+        for (const object of this.interactables) {
+            const distance = Phaser.Math.Distance.Between(
+                this.player.x,
+                this.player.y,
+                object.x,
+                object.y
+            );
+
+            if (distance <= nearestDistance) {
+                nearest = object;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    // Interact with the nearest object
+    interactWithNearest() {
+        if (document.querySelector("dialog[open]")) {
+            return;
+        }
+
+        const nearest = this.getNearestInteractable();
+
+        if (nearest) {
+            nearest.action();
+        }
+    }
+
+// ===================================================================
+// PLAYER MOVEMENT
+// ==================================================================
 
     update(time, delta) {
-        if (document.querySelector("dialog[open]")) return;
+        if (document.querySelector("dialog[open]")) {
+            return;
+        }
+
         const speed = 200;
-        const distance = speed * (delta / 1000);
+        const distance = speed * (Math.min(delta, 50) / 1000);
 
-        if (this.cursors.left.isDown || this.keys.A.isDown) {
-            this.player.x -= distance;
+        let nextX = this.player.x;
+        let nextY = this.player.y;
+
+        if (this.cursors.left.isDown || this.keys.A.isDown || touchInput.left) {
+            nextX -= distance;
         }
 
-        if (this.cursors.right.isDown || this.keys.D.isDown) {
-            this.player.x += distance;
+        if (this.cursors.right.isDown || this.keys.D.isDown || touchInput.right) {
+            nextX += distance;
         }
 
-        if (this.cursors.up.isDown || this.keys.W.isDown) {
-            this.player.y -= distance;
+        if (this.cursors.up.isDown || this.keys.W.isDown || touchInput.up) {
+            nextY -= distance;
         }
 
-        if (this.cursors.down.isDown || this.keys.S.isDown) {
-            this.player.y += distance;
+        if (this.cursors.down.isDown || this.keys.S.isDown || touchInput.down) {
+            nextY += distance;
+        }
+
+        // Check horizontal collision
+        if (!this.checkCollision(nextX, this.player.y)) {
+            this.player.x = nextX;
+        }
+
+        // Check vertical collision
+        if (!this.checkCollision(this.player.x, nextY)) {
+            this.player.y = nextY;
         }
 
         // Keep the player inside the game screen
         this.player.x = Phaser.Math.Clamp(this.player.x, 20, 880);
         this.player.y = Phaser.Math.Clamp(this.player.y, 50, 560);
 
+        // Interaction hint
+        const nearest = this.getNearestInteractable();
+
+        if (nearest) {
+            this.interactHint
+                .setPosition(
+                    Phaser.Math.Clamp(this.player.x, 110, 790),
+                    Math.max(20, this.player.y - 65)
+                )
+                .setVisible(true);
+        } else {
+            this.interactHint.setVisible(false);
+        }
+
+        // Press E to interact
+        if (Phaser.Input.Keyboard.JustDown(this.keys.E) && nearest) {
+            this.interactWithNearest();
+            return;
+        }
+
         // Enter Wildlife Park
-        if (this.player.y <= 55 && this.player.x >= 390 && this.player.x <= 510) {
-            this.scene.start("WildlifeScene");
+        if (this.player.y <= 55 &&
+            this.player.x >= 390 &&
+            this.player.x <= 510) {
+
+            this.scene.start("WildlifeScene", {
+                from: "EntranceScene"
+            });
         }
 
         // Enter Greenhouse
-        if (this.player.x >= 875 && this.player.y >= 245 && this.player.y <= 355) {
-            this.scene.start("GreenhouseScene");
+        if (this.player.x >= 875 &&
+            this.player.y >= 245 &&
+            this.player.y <= 355) {
+
+            this.scene.start("GreenhouseScene", {
+                from: "EntranceScene"
+            });
         }
 
         // Enter Food Gallery
-        if (this.player.x <= 25 && this.player.y >= 245 && this.player.y <= 355) {
-            this.scene.start("FoodScene");
+        if (this.player.x <= 25 &&
+            this.player.y >= 245 &&
+            this.player.y <= 355) {
+
+            this.scene.start("FoodScene", {
+                from: "EntranceScene"
+            });
         }
     }
-
 }

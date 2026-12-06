@@ -3,9 +3,9 @@ class ReptileScene extends Phaser.Scene{
         super("ReptileScene");
     }
 
-    
 
-    create(){
+
+    create() {
         sessionStorage.setItem("currentScene", "ReptileScene");
         document.getElementById("location-name").textContent = "Wildlife Park - Reptile Zone";
 
@@ -26,6 +26,8 @@ class ReptileScene extends Phaser.Scene{
         }).setOrigin(0.5);
 
         this.enclosureBounds = [];
+        this.interactables = [];
+        this.interactionPending = false;
 
         // Animal enclosure
         this.createEnclosure(180, 140, "Asian Giant Tortoise");
@@ -56,7 +58,21 @@ class ReptileScene extends Phaser.Scene{
 
         // Keyboard controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.keys = this.input.keyboard.addKeys("W,A,S,D");
+        this.keys = this.input.keyboard.addKeys("W,A,S,D,E");
+
+        this.interactHint = this.add.text(450, 570, "Press E to interact", {
+            fontSize: "16px",
+            color: "#ffffff",
+            backgroundColor: "#244b35",
+            padding: { x: 12, y: 6 }
+        }).setOrigin(0.5)
+        .setDepth(100)
+        .setVisible(false)
+        .setInteractive({ useHandCursor: true });
+
+        this.interactHint.on("pointerdown", () => {
+            this.interactWithNearest();
+        });
 
     }
 
@@ -87,14 +103,14 @@ class ReptileScene extends Phaser.Scene{
             color: "#ffffff"
         }).setOrigin(0.5);
 
-        const clickArea = this.add.zone(x, y, 210, 170);
-        clickArea.setInteractive({
-            useHandCursor: true
-        });
+        const target = {
+            x: x,
+            y: y,
+            name: name,
+            action: () => this.showAnimalInfo(name)
+        };
 
-        clickArea.on("pointerdown", () => {
-            this.showAnimalInfo(name);
-        });
+        this.interactables.push(target);
     }
 
 //--------------------------------------------------------------------------
@@ -197,8 +213,8 @@ class ReptileScene extends Phaser.Scene{
         this.add.ellipse(x + 40, y + 40, 20, 10, 0xa0aa95);
     }
 
-    
-    
+
+
 //------------------------------------------------------------------------------
 //            ANIMALS'     MOVEMENT
 //------------------------------------------------------------------------------
@@ -243,7 +259,7 @@ class ReptileScene extends Phaser.Scene{
             onComplete: () => this.moveGharial()
         });
     }
-   
+
 
     isBlocked(x, y) {
         const playerBounds = new Phaser.Geom.Rectangle(
@@ -261,7 +277,7 @@ class ReptileScene extends Phaser.Scene{
         );
     }
 
-   
+
 //-------------------------------------------------------------------------------------------------
 //                   ANIMAL        DESIGNS
 //-------------------------------------------------------------------------------------------------
@@ -455,7 +471,56 @@ class ReptileScene extends Phaser.Scene{
         }
     }
 
+    // Find the nearest interactive object
+    getNearestInteractable() {
+        let nearest = null;
+        let nearestDistance = 65;
+
+        for (const object of this.interactables) {
+            const dx = Math.max(
+                0, Math.abs(this.player.x - object.x) - 105
+            );
+
+            const dy = Math.max(
+                0, Math.abs(this.player.y - object.y) - 85
+            );
+
+            const distance = Math.hypot(dx, dy);
+
+            if (distance < nearestDistance) {
+                nearest = object;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    // Interact with the selected object
+    async interactWith(object) {
+        if (!object ||
+            this.interactionPending ||
+            document.querySelector("dialog[open]")) {
+            return;
+        }
+
+        this.interactionPending = true;
+
+        try {
+            await object.action();
+        } finally {
+            this.interactionPending = false;
+        }
+    }
+
+    // Interact with the nearest object
+    interactWithNearest() {
+        return this.interactWith(this.getNearestInteractable());
+    }
+
     update(time, delta) {
+        if (this.interactionPending || document.querySelector("dialog[open]")) return;
+
         if (document.getElementById("animal-popup").open) {
             return;
         }
@@ -465,19 +530,19 @@ class ReptileScene extends Phaser.Scene{
         let nextX = this.player.x;
         let nextY = this.player.y;
 
-        if (this.cursors.left.isDown || this.keys.A.isDown) {
+        if (this.cursors.left.isDown || this.keys.A.isDown || touchInput.left) {
             nextX -= distance;
         }
 
-        if (this.cursors.right.isDown || this.keys.D.isDown) {
+        if (this.cursors.right.isDown || this.keys.D.isDown || touchInput.right) {
             nextX += distance;
         }
 
-        if (this.cursors.up.isDown || this.keys.W.isDown) {
+        if (this.cursors.up.isDown || this.keys.W.isDown || touchInput.up) {
             nextY -= distance;
         }
 
-        if (this.cursors.down.isDown || this.keys.S.isDown) {
+        if (this.cursors.down.isDown || this.keys.S.isDown || touchInput.down) {
             nextY += distance;
         }
 
@@ -494,13 +559,31 @@ class ReptileScene extends Phaser.Scene{
         this.player.x = Phaser.Math.Clamp(this.player.x, 20, 880);
         this.player.y = Phaser.Math.Clamp(this.player.y, 50, 560);
 
+        // Interaction hint
+        const nearest = this.getNearestInteractable();
+
+        if (nearest) {
+            this.interactHint
+                .setPosition(
+                    Phaser.Math.Clamp(this.player.x, 110, 790),
+                    Math.max(20, this.player.y - 65)
+                )
+                .setVisible(true);
+        } else {
+            this.interactHint.setVisible(false);
+        }
+
+        // Press E to interact
+        if (Phaser.Input.Keyboard.JustDown(this.keys.E) && nearest) {
+            this.interactWithNearest();
+            return;
+        }
+
         // Return to Wildlife - Forest Zone
         if (this.player.y >= 555 && this.player.x >= 390 && this.player.x <= 510) {
-            this.scene.start("WildlifeScene");
+            this.scene.start("WildlifeScene", {from: "ReptileScene"});
         }
     }
 
 
 }
-
-

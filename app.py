@@ -37,6 +37,10 @@ def home():
 def park():
     return render_template("park.html")
 
+@app.route("/riverEscape")
+def riverEscape():
+    return render_template("riverEscape.html")
+
 @app.route("/wordle")
 def wordle():
     return render_template("wordle.html")

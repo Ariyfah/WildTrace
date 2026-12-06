@@ -1,31 +1,36 @@
-
 <!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>River Escape Game</title>
+
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/riverEscape.css') }}">
-
     </head>
+
     <body>
         <main class="river-escape-screen">
+
             <header class="main-island-header">
-                <button onclick="window.location.href='/park'">
+
+                <button onclick="backToPark()">
                     Back
                 </button>
 
                 <h1>WildTrace - River Escape</h1>
+
                 <div id="gameControls" hidden>
                     <button id="pauseBtn">⏸</button>
                     <button id="restartBtn">↻</button>
                 </div>
 
-                
             </header>
+
             <div id="game-container">
+
                 <div id="gameOverlay">
+
                     <h2 id="overlayTitle">River Escape</h2>
 
                     <p id="overlayMessage">
@@ -37,20 +42,42 @@
                     <p id="highScore"></p>
 
                     <button id="startPauseBtn">Start Game</button>
+
                 </div>
-            </div>
-            <div class="movementControlBtn" id="movementControls" hidden>
-                <button onpointerdown="moveup()" onpointerup="stopMove()">↑</button>
-                <button onpointerdown="movedown()" onpointerup="stopMove()">↓</button>
-                <button onpointerdown="moveright()" onpointerup="stopMove()">→</button>
-                <button onpointerdown="moveleft()" onpointerup="stopMove()">←</button>
+
             </div>
 
-            
+            <div class="movementControlBtn" id="movementControls" hidden>
+
+                <button onpointerdown="moveup()" onpointerup="stopMove()">↑</button>
+
+                <button onpointerdown="movedown()" onpointerup="stopMove()">↓</button>
+
+                <button onpointerdown="moveright()" onpointerup="stopMove()">→</button>
+
+                <button onpointerdown="moveleft()" onpointerup="stopMove()">←</button>
+
+            </div>
+
         </main>
+
+        <script>
+            // Close mini-game popup without reloading the park
+            function backToPark() {
+                if (
+                    window.self !== window.parent &&
+                    typeof window.parent.closeMiniGame === "function"
+                ) {
+                    window.parent.closeMiniGame();
+                } else {
+                    window.location.href = "/park";
+                }
+            }
+        </script>
+
         <script src="{{ url_for('static', filename='js/seal.js') }}"></script>
         <script src="{{ url_for('static', filename='js/highScore.js') }}"></script>
         <script src="{{ url_for('static', filename='js/riverEscape.js') }}"></script>
-                
+
     </body>
 </html>

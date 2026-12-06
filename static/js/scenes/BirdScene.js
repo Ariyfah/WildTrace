@@ -3,9 +3,9 @@ class BirdScene extends Phaser.Scene{
         super("BirdScene");
     }
 
-    
 
-    create(){
+
+    create(data = {}) {
         sessionStorage.setItem("currentScene", "BirdScene");
         document.getElementById("location-name").textContent = "Wildlife Park - Birdhouse";
 
@@ -35,6 +35,8 @@ class BirdScene extends Phaser.Scene{
         }).setOrigin(0.5);
 
         this.enclosureBounds = [];
+        this.interactables = [];
+        this.interactionPending = false;
 
         //Animal enclosure
         this.createEnclosure(180,140,"Rhinoceros Hornbill");
@@ -48,9 +50,22 @@ class BirdScene extends Phaser.Scene{
         this.stork.setScale(0.70);
         this.moveStork();
 
+        // Hornbill
+        this.hornbill = this.createHornbill(180, 140);
+        this.hornbill.setScale(0.50);   
+        this.moveHornbill();
 
-        // Human visitor 
-        this.player = this.add.container(100, 300);
+
+        // Player spawn position
+        let spawnX = 50;
+        let spawnY = 300;
+
+        if (data.from === "GreenhouseScene") {
+            spawnX = 450;
+            spawnY = 500;
+        }
+
+        this.player = this.add.container(spawnX, spawnY);
 
         const body = this.add.rectangle(0, 0, 26, 36, 0x3273c8);
         const head = this.add.circle(0, -27, 13, 0xf2c49b);
@@ -60,7 +75,21 @@ class BirdScene extends Phaser.Scene{
 
         // Keyboard controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.keys = this.input.keyboard.addKeys("W,A,S,D");
+        this.keys = this.input.keyboard.addKeys("W,A,S,D,E");
+
+        this.interactHint = this.add.text(450, 570, "Press E to interact", {
+            fontSize: "16px",
+            color: "#ffffff",
+            backgroundColor: "#244b35",
+            padding: { x: 12, y: 6 }
+        }).setOrigin(0.5)
+        .setDepth(100)
+        .setVisible(false)
+        .setInteractive({ useHandCursor: true });
+
+        this.interactHint.on("pointerdown", () => {
+            this.interactWithNearest();
+        });
 
     }
 
@@ -96,9 +125,14 @@ class BirdScene extends Phaser.Scene{
             useHandCursor: true
         });
 
-        clickArea.on("pointerdown", () => {
-            this.showAnimalInfo(name);
-        });
+        const target = {
+            x: x,
+            y: y,
+            name: name,
+            action: () => this.showAnimalInfo(name)
+        };
+
+        this.interactables.push(target);
     }
 
 //--------------------------------------------------------------------------
@@ -161,6 +195,7 @@ class BirdScene extends Phaser.Scene{
         this.add.circle(x - 70, y - 40, 18, 0x508b53);
         this.add.circle(x - 55, y - 45, 13, 0x69a465);
     }
+
 //------------------------------------------------------------------------------
 //            ANIMALS'     MOVEMENT
 //------------------------------------------------------------------------------
@@ -188,7 +223,28 @@ class BirdScene extends Phaser.Scene{
         });
     }
 
-   
+    moveHornbill(){
+        const targetX = Phaser.Math.Between(140, 220);
+
+        // Change direction
+        this.hornbill.setScale(
+            targetX > this.hornbill.x ? 0.70 : -0.70,
+            0.70
+        );
+
+        this.tweens.add({
+            targets: this.hornbill,
+            x: targetX,
+            duration: 2000,
+            delay: 1500,
+            ease: "Sine.easeInOut",
+            onComplete: () => {
+                this.moveHornbill();
+            }
+        });
+    }
+
+
 
     isBlocked(x, y) {
         const playerBounds = new Phaser.Geom.Rectangle(
@@ -206,7 +262,7 @@ class BirdScene extends Phaser.Scene{
         );
     }
 
-   
+
 //-------------------------------------------------------------------------------------------------
 //                   ANIMAL        DESIGNS
 //-------------------------------------------------------------------------------------------------
@@ -263,6 +319,50 @@ class BirdScene extends Phaser.Scene{
         return stork;
     }
 
+    createHornbill(x, y) {
+        const hornbill = this.add.container(x, y);
+
+        // Tail
+        const tail = this.add.rectangle(-30, 20, 42, 16, 0xfff9e8)
+            .setAngle(-40);
+
+        const tailStripe = this.add.rectangle(-34, 23, 10, 16, 0x25282c)
+            .setAngle(-40);
+
+        // Legs
+        const leg1 = this.add.rectangle(-8, 28, 4, 16, 0x77746b);
+        const leg2 = this.add.rectangle(8, 28, 4, 16, 0x77746b);
+
+        // Body and wing
+        const body = this.add.ellipse(0, 0, 65, 48, 0x25282c);
+        const wing = this.add.ellipse(-8, 2, 40, 27, 0x42464b);
+
+        // Neck and head
+        const neck = this.add.ellipse(20, -20, 28, 45, 0x25282c);
+        const head = this.add.circle(28, -35, 17, 0x25282c);
+
+        // Beak
+        const beak = this.add.triangle(
+            58, -32, 0, 0, 48, 15, 0, 22, 0xf6c343
+        );
+
+        // Horn above beak
+        const horn = this.add.ellipse(48, -47, 34, 15, 0xe68b29)
+            .setAngle(-20);
+
+        // Eye
+        const eye = this.add.circle(32, -39, 4, 0xd45b36);
+        const pupil = this.add.circle(33, -39, 2, 0x111111);
+
+        hornbill.add([
+            tail, tailStripe, leg1, leg2,
+            body, wing, neck, head,
+            beak, horn, eye, pupil
+        ]);
+
+        return hornbill;
+    }
+
    async showAnimalInfo(name) {
         try {
             const response = await fetch("/api/animals");
@@ -291,7 +391,56 @@ class BirdScene extends Phaser.Scene{
         }
     }
 
+    // Find the nearest interactive object
+    getNearestInteractable() {
+        let nearest = null;
+        let nearestDistance = 65;
+
+        for (const object of this.interactables) {
+            const dx = Math.max(
+                0, Math.abs(this.player.x - object.x) - 105
+            );
+
+            const dy = Math.max(
+                0, Math.abs(this.player.y - object.y) - 85
+            );
+
+            const distance = Math.hypot(dx, dy);
+
+            if (distance < nearestDistance) {
+                nearest = object;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    // Interact with the selected object
+    async interactWith(object) {
+        if (!object ||
+            this.interactionPending ||
+            document.querySelector("dialog[open]")) {
+            return;
+        }
+
+        this.interactionPending = true;
+
+        try {
+            await object.action();
+        } finally {
+            this.interactionPending = false;
+        }
+    }
+
+    // Interact with the nearest object
+    interactWithNearest() {
+        return this.interactWith(this.getNearestInteractable());
+    }
+
     update(time, delta) {
+        if (this.interactionPending || document.querySelector("dialog[open]")) return;
+
         if (document.getElementById("animal-popup").open) {
             return;
         }
@@ -301,19 +450,19 @@ class BirdScene extends Phaser.Scene{
         let nextX = this.player.x;
         let nextY = this.player.y;
 
-        if (this.cursors.left.isDown || this.keys.A.isDown) {
+        if (this.cursors.left.isDown || this.keys.A.isDown || touchInput.left) {
             nextX -= distance;
         }
 
-        if (this.cursors.right.isDown || this.keys.D.isDown) {
+        if (this.cursors.right.isDown || this.keys.D.isDown || touchInput.right) {
             nextX += distance;
         }
 
-        if (this.cursors.up.isDown || this.keys.W.isDown) {
+        if (this.cursors.up.isDown || this.keys.W.isDown || touchInput.up) {
             nextY -= distance;
         }
 
-        if (this.cursors.down.isDown || this.keys.S.isDown) {
+        if (this.cursors.down.isDown || this.keys.S.isDown || touchInput.down) {
             nextY += distance;
         }
 
@@ -330,17 +479,36 @@ class BirdScene extends Phaser.Scene{
         this.player.x = Phaser.Math.Clamp(this.player.x, 20, 880);
         this.player.y = Phaser.Math.Clamp(this.player.y, 50, 560);
 
+        // Interaction hint
+        const nearest = this.getNearestInteractable();
+
+        if (nearest) {
+            this.interactHint
+                .setPosition(
+                    Phaser.Math.Clamp(this.player.x, 110, 790),
+                    Math.max(20, this.player.y - 65)
+                )
+                .setVisible(true);
+        } else {
+            this.interactHint.setVisible(false);
+        }
+
+        // Press E to interact
+        if (Phaser.Input.Keyboard.JustDown(this.keys.E) && nearest) {
+            this.interactWithNearest();
+            return;
+        }
+
         // To Wildlife - Forest Zone
         if (this.player.x <= 25 && this.player.y >= 245 && this.player.y <= 355) {
-            this.scene.start("WildlifeScene");
+            this.scene.start("WildlifeScene", {from: "BirdScene"});
         }
+
         // To Greenhouse
         if (this.player.y >= 555 && this.player.x >= 390 && this.player.x <= 510) {
-            this.scene.start("GreenhouseScene");
+            this.scene.start("GreenhouseScene", {from: "BirdScene"});
         }
     }
 
 
 }
-
-

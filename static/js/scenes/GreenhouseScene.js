@@ -3,9 +3,8 @@ class GreenhouseScene extends Phaser.Scene{
         super("GreenhouseScene");
     }
 
-
- create(){
-    sessionStorage.setItem("currentScene", "GreenhouseScene");
+    create(data = {}) {
+        sessionStorage.setItem("currentScene", "GreenhouseScene");
         document.getElementById("location-name").textContent = "Flora Greenhouse";
 
         //Grass background
@@ -14,6 +13,10 @@ class GreenhouseScene extends Phaser.Scene{
         //Walking path
         this.add.rectangle(450,300,120,600,0xe9d7b3);
         this.add.rectangle(450,300,900,110,0xe9d7b3);
+
+        this.plantBedBounds = [];
+        this.interactables = [];
+        this.interactionPending = false;
 
         // Planting beds
         this.createPlantBed(195, 140, "Flowering Plants");
@@ -71,7 +74,7 @@ class GreenhouseScene extends Phaser.Scene{
         this.cycas = this.createCycas(780,455);
         this.cycas.setScale(0.85);
 
-        // Clickable plants
+        // Interactive plants
         const plants = [
             [120, 135, "Rafflesia"],
             [270, 135, "Rothschild's Orchid"],
@@ -84,19 +87,24 @@ class GreenhouseScene extends Phaser.Scene{
         ];
 
         plants.forEach(([x, y, name]) => {
-            const clickArea = this.add.zone(x, y, 140, 160);
-
-            clickArea.setInteractive({
-                useHandCursor: true
-            });
-
-            clickArea.on("pointerdown", () => {
-                this.showPlantInfo(name);
+            this.interactables.push({
+                x: x,
+                y: y,
+                name: name,
+                action: () => this.showPlantInfo(name)
             });
         });
 
-        // Human visitor 
-        this.player = this.add.container(100, 300);
+        // Player spawn position
+        let spawnX = 50;
+        let spawnY = 300;
+
+        if (data.from === "BirdScene") {
+            spawnX = 450;
+            spawnY = 100;
+        }
+
+        this.player = this.add.container(spawnX, spawnY);
 
         const body = this.add.rectangle(0, 0, 26, 36, 0x3273c8);
         const head = this.add.circle(0, -27, 13, 0xf2c49b);
@@ -106,11 +114,36 @@ class GreenhouseScene extends Phaser.Scene{
 
         // Keyboard controls
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.keys = this.input.keyboard.addKeys("W,A,S,D");
+        this.keys = this.input.keyboard.addKeys("W,A,S,D,E");
+
+        // Interaction hint
+        this.interactHint = this.add.text(450, 570, "Press E to interact", {
+            fontSize: "16px",
+            color: "#ffffff",
+            backgroundColor: "#244b35",
+            padding: { x: 12, y: 6 }
+        }).setOrigin(0.5)
+        .setDepth(100)
+        .setVisible(false)
+        .setInteractive({ useHandCursor: true });
+
+        this.interactHint.on("pointerdown", () => {
+            this.interactWithNearest();
+        });
 
     }
 
     createPlantBed(x, y, category) {
+
+        // Planting bed collision boundary
+        this.plantBedBounds.push(
+            new Phaser.Geom.Rectangle(
+                x - 155,
+                y - 90,
+                310,
+                180
+            )
+        );
 
         // Shadow
         this.add.rectangle(x + 5, y + 8, 310, 180, 0x000000, 0.12);
@@ -761,48 +794,143 @@ class GreenhouseScene extends Phaser.Scene{
         }
     }
 
+// ===================================================================
+// PLANTING BED COLLISION
+// ==================================================================
 
-    update(time, delta) {
-        if (document.getElementById("plant-popup").open) {
+    isBlocked(x, y) {
+        const playerBounds = new Phaser.Geom.Rectangle(
+            x - 13,
+            y - 40,
+            26,
+            74
+        );
+
+        return this.plantBedBounds.some(bed =>
+            Phaser.Geom.Intersects.RectangleToRectangle(
+                playerBounds,
+                bed
+            )
+        );
+    }
+
+// ===================================================================
+// PLANT INTERACTION
+// ==================================================================
+
+    // Find the nearest interactive plant
+    getNearestInteractable() {
+        let nearest = null;
+        let nearestDistance = 145;
+
+        for (const object of this.interactables) {
+            const distance = Phaser.Math.Distance.Between(
+                this.player.x,
+                this.player.y,
+                object.x,
+                object.y
+            );
+
+            if (distance < nearestDistance) {
+                nearest = object;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    // Interact with the nearest plant
+    async interactWithNearest() {
+        const nearest = this.getNearestInteractable();
+
+        if (!nearest ||
+            this.interactionPending ||
+            document.querySelector("dialog[open]")) {
             return;
         }
-        
+
+        this.interactionPending = true;
+
+        try {
+            await nearest.action();
+        } finally {
+            this.interactionPending = false;
+        }
+    }
+
+// ===================================================================
+// PLAYER MOVEMENT
+// ==================================================================
+
+    update(time, delta) {
+        if (this.interactionPending || document.querySelector("dialog[open]")) return;
+
         const speed = 200;
-        const distance = speed * (delta / 1000);
+        const distance = speed * (Math.min(delta, 50) / 1000);
 
-        if (this.cursors.left.isDown || this.keys.A.isDown) {
-            this.player.x -= distance;
+        let nextX = this.player.x;
+        let nextY = this.player.y;
+
+        if (this.cursors.left.isDown || this.keys.A.isDown || touchInput.left) {
+            nextX -= distance;
         }
 
-        if (this.cursors.right.isDown || this.keys.D.isDown) {
-            this.player.x += distance;
+        if (this.cursors.right.isDown || this.keys.D.isDown || touchInput.right) {
+            nextX += distance;
         }
 
-        if (this.cursors.up.isDown || this.keys.W.isDown) {
-            this.player.y -= distance;
+        if (this.cursors.up.isDown || this.keys.W.isDown || touchInput.up) {
+            nextY -= distance;
         }
 
-        if (this.cursors.down.isDown || this.keys.S.isDown) {
-            this.player.y += distance;
+        if (this.cursors.down.isDown || this.keys.S.isDown || touchInput.down) {
+            nextY += distance;
+        }
+
+        // Check planting bed collision
+        if (!this.isBlocked(nextX, this.player.y)) {
+            this.player.x = nextX;
+        }
+
+        if (!this.isBlocked(this.player.x, nextY)) {
+            this.player.y = nextY;
         }
 
         // Keep the player inside the game screen
         this.player.x = Phaser.Math.Clamp(this.player.x, 20, 880);
         this.player.y = Phaser.Math.Clamp(this.player.y, 50, 560);
 
+        // Interaction hint
+        const nearest = this.getNearestInteractable();
+
+        if (nearest) {
+            this.interactHint
+                .setPosition(
+                    Phaser.Math.Clamp(this.player.x, 110, 790),
+                    Math.max(20, this.player.y - 65)
+                )
+                .setVisible(true);
+        } else {
+            this.interactHint.setVisible(false);
+        }
+
+        // Press E to interact
+        if (Phaser.Input.Keyboard.JustDown(this.keys.E) && nearest) {
+            this.interactWithNearest();
+            return;
+        }
+
         // Return to Entrance Plaza
         if (this.player.x <= 25 && this.player.y >= 245 && this.player.y <= 355) {
-            this.scene.start("EntranceScene");
+            this.scene.start("EntranceScene", {from: "GreenhouseScene"});
         }
 
         // Enter Birdhouse
         if (this.player.y <= 55 && this.player.x >= 390 && this.player.x <= 510) {
-            this.scene.start("BirdScene");
+            this.scene.start("BirdScene", {from: "GreenhouseScene"});
         }
     }
 
 
-
 }
-
-

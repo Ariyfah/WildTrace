@@ -1,3 +1,44 @@
+const touchInput = {
+    up: false,
+    down: false,
+    left: false,
+    right: false
+};
+
+document.querySelectorAll(".dpad button").forEach(button => {
+    const direction = button.dataset.direction;
+
+    button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        touchInput[direction] = true;
+    });
+
+    function stopMovement() {
+        touchInput[direction] = false;
+    }
+
+    button.addEventListener("pointerup", stopMovement);
+    button.addEventListener("pointercancel", stopMovement);
+    button.addEventListener("lostpointercapture", stopMovement);
+});
+
+window.addEventListener("blur", () => {
+    Object.keys(touchInput).forEach(direction => {
+        touchInput[direction] = false;
+    });
+});
+
+const controls = document.getElementById("touch-controls");
+
+document.getElementById("controls-btn").onclick = () => {
+    controls.hidden = !controls.hidden;
+
+    Object.keys(touchInput).forEach(direction => {
+        touchInput[direction] = false;
+    });
+};
+
 const scenes = {
     EntranceScene,
     WildlifeScene,

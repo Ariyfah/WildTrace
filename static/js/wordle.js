@@ -104,3 +104,15 @@ restartBtn.addEventListener("click",function(){
 
 });
 
+// Press Enter to submit guess
+guessInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+
+        if (!gameOver && !guessBtn.disabled) {
+            guessBtn.click();
+        }
+    }
+});
+
+guessInput.focus();

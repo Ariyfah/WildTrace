@@ -1,668 +1,1128 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WildTrace Park</title>
 
-        <title>WildTrace Park</title>
-        
-        <style>
-            body {
-                margin: 0;
-                background-color: #e8f5e9;
-                font-family: Arial, sans-serif;
-                text-align: center;
-                height: 100dvh;
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
-            }
+    <style>
+        body {
+            margin: 0;
+            background-color: #e8f5e9;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
 
-            h1{
-                color: #276749;
-                margin-top:25px;
-            }
+        h1 {
+            color: #276749;
+            margin-top: 25px;
+        }
 
-            #game-container {
-                flex: 1;
-                min-height: 0;
-                width: 100%;
-                margin: 0 auto;
-                overflow: hidden;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-            }
+        #game-container {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            margin: 0 auto;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
 
-            /* Header */
-            .park-header {
-                display: grid;
-                grid-template-columns: 1fr auto 1fr;
-                align-items: center;
-                background-color: #244b35;
-                padding: 12px 25px;
-            }
+        /* HEADER */
 
-            .park-header h1 {
-                color: white;
-                margin: 0;
-                font-size: 30px;
-            }
+        .park-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            background-color: #244b35;
+            padding: 12px 25px;
+        }
 
-            #back-btn {
-                justify-self: start;
-            }
+        .park-header h1 {
+            color: white;
+            margin: 0;
+            font-size: 30px;
+        }
 
-            .header-buttons {
-                display: flex;
-                justify-content: flex-end;
-                gap: 10px;
-            }
+        #back-btn {
+            justify-self: start;
+        }
 
-            .park-header button {
-                background-color: #416b49;
-                color: white;
-                border: none;
-                border-radius: 8px;
-                padding: 10px 20px;
-                font-size: 16px;
-                cursor: pointer;
-            }
+        .header-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
 
-            .park-header button:hover {
-                background-color: #719477;
-            }
+        .park-header button {
+            background-color: #416b49;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
 
-            /* Location box */
-            .location-box {
-                width: fit-content;
-                margin: 15px auto;
-                padding: 8px 30px;
-                background-color: #dcefd8;
-                color: #245c3b;
-                border: 1px solid #a6cb8b;
-                border-radius: 8px;
-                font-weight: bold;
-            }
+        .park-header button:hover {
+            background-color: #719477;
+        }
 
-            /* PARK GUIDE POPUP */
-            #guide-popup {
-                width: 550px;
-                max-width: 85%;
-                max-height: 85vh;
-                padding: 25px;
-                border: none;
-                border-radius: 15px;
-                background: #f5f5f0;
-                color: #26382b;
-                overflow-y: auto;
-            }
+        #fullscreen-btn {
+            font-size: 20px;
+            padding: 8px 15px;
+        }
 
-            #guide-popup::backdrop {
-                background: rgba(0, 0, 0, 0.5);
-            }
+        /* TOUCH CONTROLS */
 
-            #guide-popup h2 {
-                color: #244b35;
-            }
+        #touch-controls {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            z-index: 10;
+            touch-action: none;
+            user-select: none;
+        }
 
-            #guide-answer {
-                background: #e1efd9;
-                padding: 20px;
-                border-radius: 12px;
-                margin-bottom: 20px;
-                text-align: left;
-                line-height: 1.6;
-            }
+        .dpad {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
 
-            .guide-questions {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
+        .dpad-row {
+            display: flex;
+            gap: 5px;
+        }
 
-            .guide-questions button {
-                padding: 12px 15px;
-                background: white;
-                color: #244b35;
-                border: 1px solid #a6cb8b;
-                border-radius: 8px;
-                text-align: left;
-                font-size: 15px;
-                cursor: pointer;
-            }
+        .dpad button {
+            width: 50px;
+            height: 50px;
+            background: rgba(36, 75, 53, 0.8);
+            color: white;
+            border: 1px solid white;
+            border-radius: 10px;
+            font-size: 22px;
+            cursor: pointer;
+            touch-action: none;
+        }
 
-            .guide-questions button:hover {
-                background: #dcefd8;
-            }
+        .dpad button:active {
+            background: #719477;
+        }
 
-            #animal-popup {
-                width: 500px;
-                max-width: 90%;
-                max-height: 85vh;
-                padding: 25px;
-                border: none;
-                border-radius: 15px;
-                background: #f5f5f0;
-                color: #26382b;
-                overflow-y: auto;
-            }
+        #touch-controls[hidden] {
+            display: none;
+        }
 
-            #animal-popup::backdrop {
-                background: rgba(0, 0, 0, 0.5);
-            }
+        /* LOCATION BOX */
 
-            #close-animal {
-                position: absolute;
-                top: 12px;
-                right: 15px;
-                width: 35px;
-                height: 35px;
-                border: none;
-                border-radius: 50%;
-                background: #416b49;
-                color: white;
-                cursor: pointer;
-            }
+        .location-box {
+            width: fit-content;
+            margin: 15px auto;
+            padding: 8px 30px;
+            background-color: #dcefd8;
+            color: #245c3b;
+            border: 1px solid #a6cb8b;
+            border-radius: 8px;
+            font-weight: bold;
+        }
 
-            #animal-image {
-                width: 100%;
-                height: 220px;
-                object-fit: cover;
-                border-radius: 10px;
-            }
+        /* PARK GUIDE POPUP */
 
-            .animal-details {
-                text-align: left;
-                line-height: 1.6;
-            }
+        #guide-popup {
+            width: 550px;
+            max-width: 85%;
+            max-height: 85vh;
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            background: #f5f5f0;
+            color: #26382b;
+            overflow-y: auto;
+        }
 
-            .animal-details strong {
-                color: #245c3b;
-                margin-right: 5px;
-            }
+        #guide-popup::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
 
-            /* FOOD GALLERY POPUP */
-            #food-popup {
-                width: 600px;
-                max-width: 85%;
-                max-height: 85vh;
-                padding: 30px;
-                border: none;
-                border-radius: 15px;
-                background: #f5f5f0;
-                color: #26382b;
-                overflow-y: auto;
-                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-            }
+        #guide-popup h2 {
+            color: #244b35;
+        }
 
-            #food-popup::backdrop {
-                background: rgba(0, 0, 0, 0.5);
-            }
+        #guide-answer {
+            background: #e1efd9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.6;
+        }
 
-            #close-food {
-                position: absolute;
-                top: 12px;
-                right: 15px;
-                width: 35px;
-                height: 35px;
-                border: none;
-                border-radius: 50%;
-                background: #416b49;
-                color: white;
-                cursor: pointer;
-            }
+        .guide-questions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
 
-            #food-category {
-                margin: 10px 0 25px;
-                color: #244b35;
-            }
+        .guide-questions button {
+            padding: 12px 15px;
+            background: white;
+            color: #244b35;
+            border: 1px solid #a6cb8b;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+        }
 
-            #recipe-list {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 15px;
-            }
+        .guide-questions button:hover {
+            background: #dcefd8;
+        }
 
-            .recipe-card {
-                padding: 18px;
-                background: #ffffff;
-                border: 1px solid #c5d9bd;
-                border-radius: 10px;
-                color: #26382b;
-                font-size: 16px;
-                font-weight: bold;
-                cursor: pointer;
-                transition: 0.2s;
-            }
+        /* ANIMAL INFORMATION POPUP */
 
-            .recipe-card:hover {
-                background: #e1efd9;
-                transform: translateY(-3px);
-            }
+        #animal-popup {
+            width: 500px;
+            max-width: 90%;
+            max-height: 85vh;
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            background: #f5f5f0;
+            color: #26382b;
+            overflow-y: auto;
+        }
 
-            .recipe-card {
-                padding: 10px;
-                overflow: hidden;
-            }
+        #animal-popup::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
 
-            .recipe-card img {
-                width: 100%;
-                height: 140px;
-                object-fit: cover;
-                border-radius: 8px;
-            }
+        #close-animal {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: #416b49;
+            color: white;
+            cursor: pointer;
+        }
 
-            .recipe-card h3 {
-                font-size: 16px;
-                margin: 10px 0 5px;
-            }
+        #animal-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
 
-            .recipe-card p {
-                font-size: 13px;
-                font-weight: normal;
-                color: #667760;
-                margin: 5px 0;
-            }
+        .animal-details {
+            text-align: left;
+            line-height: 1.6;
+        }
 
-            #recipe-details {
-                text-align: left;
-            }
+        .animal-details strong {
+            color: #245c3b;
+            margin-right: 5px;
+        }
 
-            #recipe-image {
-                width: 100%;
-                height: 250px;
-                object-fit: cover;
-                border-radius: 10px;
-            }
+        /* FOOD GALLERY POPUP */
 
-            #recipe-name {
-                text-align: center;
-                color: #244b35;
-            }
+        #food-popup {
+            width: 600px;
+            max-width: 85%;
+            max-height: 85vh;
+            padding: 30px;
+            border: none;
+            border-radius: 15px;
+            background: #f5f5f0;
+            color: #26382b;
+            overflow-y: auto;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
 
-            #back-to-recipes {
-                background: #416b49;
-                color: white;
-                padding: 8px 15px;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-            }
+        #food-popup::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
 
-            .recipe-info {
-                background: #e1efd9;
-                padding: 12px 18px;
-                border-radius: 10px;
-                margin: 15px 0;
-            }
+        #close-food {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: #416b49;
+            color: white;
+            cursor: pointer;
+        }
 
-            #recipe-details h3 {
-                color: #416b49;
-                border-bottom: 1px solid #c5d9bd;
-                padding-bottom: 8px;
-            }
+        #food-category {
+            margin: 10px 0 25px;
+            color: #244b35;
+        }
 
-            #recipe-ingredients {
-                line-height: 1.8;
-                padding-left: 25px;
-            }
+        #recipe-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
 
-            #recipe-instructions {
-                white-space: pre-wrap;
-                line-height: 1.8;
-            }
+        .recipe-card {
+            padding: 18px;
+            background: #ffffff;
+            border: 1px solid #c5d9bd;
+            border-radius: 10px;
+            color: #26382b;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            overflow: hidden;
+        }
 
-            /* PLANT INFORMATION POPUP */
-            #plant-popup {
-                width: 500px;
-                max-width: 85%;
-                max-height: 85vh;
-                padding: 25px;
-                border: none;
-                border-radius: 15px;
-                background: #f5f5f0;
-                color: #26382b;
-                overflow-y: auto;
-            }
+        .recipe-card:hover {
+            background: #e1efd9;
+            transform: translateY(-3px);
+        }
 
-            #plant-popup::backdrop {
-                background: rgba(0, 0, 0, 0.5);
-            }
+        .recipe-card h3 {
+            font-size: 16px;
+            margin: 10px 0 5px;
+        }
 
-            #close-plant {
-                position: absolute;
-                top: 12px;
-                right: 15px;
-                width: 35px;
-                height: 35px;
-                border: none;
-                border-radius: 50%;
-                background: #416b49;
-                color: white;
-                cursor: pointer;
-            }
+        .recipe-card p {
+            font-size: 13px;
+            font-weight: normal;
+            color: #667760;
+            margin: 5px 0;
+        }
 
-            #plant-image {
-                width: 100%;
-                height: 220px;
-                object-fit: cover;
-                border-radius: 10px;
-            }
+        #recipe-details {
+            text-align: left;
+        }
 
-            .plant-details {
-                text-align: left;
-                line-height: 1.6;
-            }
+        #recipe-name {
+            text-align: center;
+            color: #244b35;
+        }
 
-            .plant-details strong {
-                color: #416b49;
-                margin-right: 5px;
-            }
+        #back-to-recipes {
+            background: #416b49;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
 
-            #animal-image[hidden],
-            #plant-image[hidden] {
-                display: none;
-            }
+        .recipe-info {
+            background: #e1efd9;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
 
-            /* HELP POPUP */
-            #help-popup {
-                width: 450px;
-                max-width: 85%;
-                max-height: 85vh;
-                padding: 25px;
-                border: none;
-                border-radius: 15px;
-                background: #f5f5f0;
-                color: #26382b;
-                text-align: left;
-                overflow-y: auto;
-            }
+        #recipe-details h3 {
+            color: #416b49;
+            border-bottom: 1px solid #c5d9bd;
+            padding-bottom: 8px;
+        }
 
-            #help-popup::backdrop {
-                background: rgba(0, 0, 0, 0.5);
-            }
+        #recipe-ingredients {
+            line-height: 1.8;
+            padding-left: 25px;
+        }
 
-            #help-popup h2 {
-                text-align: center;
-                color: #244b35;
-            }
+        #recipe-instructions {
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
 
-            #help-popup h3 {
-                color: #416b49;
-                margin-bottom: 5px;
-            }
+        /* PLANT INFORMATION POPUP */
 
-            #help-popup p {
-                margin-top: 5px;
-                line-height: 1.6;
-            }
+        #plant-popup {
+            width: 500px;
+            max-width: 85%;
+            max-height: 85vh;
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            background: #f5f5f0;
+            color: #26382b;
+            overflow-y: auto;
+        }
 
-            .close-help {
-                position: absolute;
-                top: 12px;
-                right: 15px;
-                width: 35px;
-                height: 35px;
-                border: none;
-                border-radius: 50%;
-                background: #416b49;
-                color: white;
-                cursor: pointer;
-            }
+        #plant-popup::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
 
-        </style>
-    </head>
-    <body>
-        <header class="park-header">
-            <button id="back-btn" onclick="window.location.href='/'">
-                Back</button>
+        #close-plant {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: #416b49;
+            color: white;
+            cursor: pointer;
+        }
 
-            <h1>WildTrace</h1>
-            <div class="header-buttons">
-                <button id="map-btn">Map</button>
-                <button id="help-btn">?</button>
-            </div>
-        </header>
-        <div class="location-box">
-            <span id="location-name">Entrance Plaza</span>
+        #plant-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .plant-details {
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .plant-details strong {
+            color: #416b49;
+            margin-right: 5px;
+        }
+
+        #animal-image[hidden],
+        #plant-image[hidden] {
+            display: none;
+        }
+
+        /* HELP POPUP */
+
+        #help-popup {
+            width: 450px;
+            max-width: 85%;
+            max-height: 85vh;
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            background: #f5f5f0;
+            color: #26382b;
+            text-align: left;
+            overflow-y: auto;
+        }
+
+        #help-popup::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        #help-popup h2 {
+            text-align: center;
+            color: #244b35;
+        }
+
+        #help-popup h3 {
+            color: #416b49;
+            margin-bottom: 5px;
+        }
+
+        #help-popup p {
+            margin-top: 5px;
+            line-height: 1.6;
+        }
+
+        .close-help {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: #416b49;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* PARK MAP POPUP */
+
+        #map-popup {
+            width: 650px;
+            max-width: 85%;
+            max-height: 85vh;
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            background: #f5f5f0;
+            color: #26382b;
+            overflow-y: auto;
+        }
+
+        #map-popup::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        #map-popup h2 {
+            color: #244b35;
+        }
+
+        .park-map {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 100px);
+            gap: 20px;
+            padding: 20px;
+            background: #e9d7b3;
+            border-radius: 15px;
+        }
+
+        .map-zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .reptile {
+            grid-area: 1 / 2;
+            background: #b9c99a;
+        }
+
+        .marine {
+            grid-area: 2 / 1;
+            background: #a1d8e8;
+        }
+
+        .forest {
+            grid-area: 2 / 2;
+            background: #8cbf86;
+        }
+
+        .bird {
+            grid-area: 2 / 3;
+            background: #f0d395;
+        }
+
+        .food {
+            grid-area: 3 / 1;
+            background: #e8bc95;
+        }
+
+        .entrance {
+            grid-area: 3 / 2;
+            background: #a8d5a0;
+        }
+
+        .greenhouse {
+            grid-area: 3 / 3;
+            background: #b4d8a6;
+        }
+
+        .map-zone.current {
+            border-color: #245c3b;
+            box-shadow: 0 0 0 4px #ffffff;
+        }
+
+        #map-current-location {
+            color: #245c3b;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .map-instruction {
+            color: #667760;
+            font-size: 14px;
+        }
+
+        /* MINI-GAME POPUP */
+
+        #minigame-popup {
+            width: 95vw;
+            max-width: 1100px;
+            height: 92dvh;
+            max-height: 92dvh;
+            padding: 0;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #e8f5e9;
+        }
+
+        #minigame-popup::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        #minigame-frame {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="park-header">
+
+        <button id="back-btn" onclick="window.location.href='/'">
+            Back
+        </button>
+
+        <h1>WildTrace</h1>
+
+        <div class="header-buttons">
+            <button id="controls-btn" title="Toggle movement controls">🎮</button>
+            <button id="fullscreen-btn" title="Fullscreen (F)">⛶</button>
+            <button id="map-btn">Map</button>
+            <button id="help-btn">?</button>
         </div>
-        <div id="game-container"></div>
 
-        <!-- PARK GUIDE POPUP -->
-        <dialog id="guide-popup">
+    </header>
 
-            <button class="close-help"
-                onclick="document.getElementById('guide-popup').close()">
-                ✕
-            </button>
+    <div class="location-box">
+        <span id="location-name">Entrance Plaza</span>
+    </div>
 
-            <h2>WildTrace Park Guide</h2>
+    <div id="game-container"></div>
 
-            <div id="guide-answer">
-                Hello! Welcome to WildTrace.
-                What would you like to know?
+    <!-- TOUCH CONTROLS -->
+
+    <div id="touch-controls">
+        <div class="dpad">
+
+            <button data-direction="up">▲</button>
+
+            <div class="dpad-row">
+                <button data-direction="left">◀</button>
+                <button data-direction="down">▼</button>
+                <button data-direction="right">▶</button>
             </div>
 
-            <div class="guide-questions">
-                <button onclick="guideAnswer('controls')">
-                    How do I play?
-                </button>
+        </div>
+    </div>
 
-                <button onclick="guideAnswer('interact')">
-                    How do I interact with objects?
-                </button>
+    <!-- PARK MAP POPUP -->
 
-                <button onclick="guideAnswer('areas')">
-                    What areas can I visit?
-                </button>
+    <dialog id="map-popup">
 
-                <button onclick="guideAnswer('wildlife')">
-                    What can I learn about wildlife?
-                </button>
+        <button class="close-help"
+            onclick="document.getElementById('map-popup').close()">
+            ✕
+        </button>
 
-                <button onclick="guideAnswer('food')">
-                    Where can I discover Malaysian food?
-                </button>
+        <h2>WildTrace Park Map</h2>
 
-                <button onclick="guideAnswer('games')">
-                    Are there any mini-games?
-                </button>
+        <div class="park-map">
+
+            <div class="map-zone reptile"
+                data-scene="ReptileScene">
+                Reptile Zone
             </div>
 
-        </dialog>
+            <div class="map-zone marine"
+                data-scene="MarineScene">
+                Marine Zone
+            </div>
 
-        <dialog id="animal-popup">
+            <div class="map-zone forest"
+                data-scene="WildlifeScene">
+                Forest Zone
+            </div>
 
-            <button id="close-animal"
-                onclick="document.getElementById('animal-popup').close()">
-                ✕
+            <div class="map-zone bird"
+                data-scene="BirdScene">
+                Birdhouse
+            </div>
+
+            <div class="map-zone food"
+                data-scene="FoodScene">
+                Food Gallery
+            </div>
+
+            <div class="map-zone entrance"
+                data-scene="EntranceScene">
+                Entrance Plaza
+            </div>
+
+            <div class="map-zone greenhouse"
+                data-scene="GreenhouseScene">
+                Flora Greenhouse
+            </div>
+
+        </div>
+
+        <p id="map-current-location"></p>
+
+        <p class="map-instruction">
+            Follow the paths and signboards to explore the park.
+        </p>
+
+    </dialog>
+
+    <!-- PARK GUIDE POPUP -->
+
+    <dialog id="guide-popup">
+
+        <button class="close-help"
+            onclick="document.getElementById('guide-popup').close()">
+            ✕
+        </button>
+
+        <h2>WildTrace Park Guide</h2>
+
+        <div id="guide-answer">
+            Hello! Welcome to WildTrace.
+            What would you like to know?
+        </div>
+
+        <div class="guide-questions">
+
+            <button onclick="guideAnswer('controls')">
+                How do I play?
             </button>
 
-            <h2 id="animal-name">Animal Name</h2>
+            <button onclick="guideAnswer('interact')">
+                How do I interact with objects?
+            </button>
 
-            <img id="animal-image" src="" alt="Animal photo" hidden>
+            <button onclick="guideAnswer('areas')">
+                What areas can I visit?
+            </button>
 
-            <div class="animal-details">
+            <button onclick="guideAnswer('wildlife')">
+                What can I learn about wildlife?
+            </button>
 
-                <p><strong>Scientific Name:</strong>
-                    <span id="animal-scientific"></span>
+            <button onclick="guideAnswer('food')">
+                Where can I discover Malaysian food?
+            </button>
+
+            <button onclick="guideAnswer('games')">
+                Are there any mini-games?
+            </button>
+
+        </div>
+
+    </dialog>
+
+    <!-- ANIMAL INFORMATION POPUP -->
+
+    <dialog id="animal-popup">
+
+        <button id="close-animal"
+            onclick="document.getElementById('animal-popup').close()">
+            ✕
+        </button>
+
+        <h2 id="animal-name">Animal Name</h2>
+
+        <img id="animal-image" alt="Animal photo" hidden>
+
+        <div class="animal-details">
+
+            <p>
+                <strong>Scientific Name:</strong>
+                <span id="animal-scientific"></span>
+            </p>
+
+            <p>
+                <strong>Conservation Status:</strong>
+                <span id="animal-status"></span>
+            </p>
+
+            <p>
+                <strong>Distribution:</strong>
+                <span id="animal-location"></span>
+            </p>
+
+            <p>
+                <strong>Habitat:</strong>
+                <span id="animal-habitat"></span>
+            </p>
+
+            <p>
+                <strong>Population:</strong>
+                <span id="animal-population"></span>
+            </p>
+
+            <h3>Interesting Facts</h3>
+
+            <p id="animal-facts"></p>
+
+        </div>
+
+    </dialog>
+
+    <!-- PLANT INFORMATION POPUP -->
+
+    <dialog id="plant-popup">
+
+        <button id="close-plant"
+            onclick="document.getElementById('plant-popup').close()">
+            ✕
+        </button>
+
+        <h2 id="plant-name"></h2>
+
+        <img id="plant-image" alt="Plant photo" hidden>
+
+        <div class="plant-details">
+
+            <p>
+                <strong>Scientific Name:</strong>
+                <span id="plant-scientific"></span>
+            </p>
+
+            <p>
+                <strong>Conservation Status:</strong>
+                <span id="plant-status"></span>
+            </p>
+
+            <p>
+                <strong>Distribution:</strong>
+                <span id="plant-location"></span>
+            </p>
+
+            <p>
+                <strong>Habitat:</strong>
+                <span id="plant-habitat"></span>
+            </p>
+
+            <p>
+                <strong>Population:</strong>
+                <span id="plant-population"></span>
+            </p>
+
+            <h3>Interesting Facts</h3>
+
+            <p id="plant-facts"></p>
+
+        </div>
+
+    </dialog>
+
+    <!-- FOOD GALLERY POPUP -->
+
+    <dialog id="food-popup">
+
+        <button id="close-food"
+            onclick="document.getElementById('food-popup').close()">
+            ✕
+        </button>
+
+        <h2 id="food-category"></h2>
+
+        <div id="recipe-list"></div>
+
+        <div id="recipe-details" hidden>
+
+            <button id="back-to-recipes">
+                ← Back to Recipes
+            </button>
+
+            <h2 id="recipe-name"></h2>
+
+            <p id="recipe-description"></p>
+
+            <div class="recipe-info">
+
+                <p>
+                    <strong>Cooking Time:</strong>
+                    <span id="recipe-time"></span>
                 </p>
 
-                <p><strong>Conservation Status:</strong>
-                    <span id="animal-status"></span>
+                <p>
+                    <strong>Difficulty:</strong>
+                    <span id="recipe-difficulty"></span>
                 </p>
 
-                <p><strong>Distribution:</strong>
-                    <span id="animal-location"></span>
+                <p>
+                    <strong>Servings:</strong>
+                    <span id="recipe-servings"></span>
                 </p>
-
-                <p><strong>Habitat:</strong>
-                    <span id="animal-habitat"></span>
-                </p>
-
-                <p><strong>Population:</strong>
-                    <span id="animal-population"></span>
-                </p>
-
-                <h3>Interesting Facts</h3>
-                <p id="animal-facts"></p>
 
             </div>
 
-        </dialog>
+            <h3>Ingredients</h3>
 
-        <dialog id="plant-popup">
-            <button id="close-plant"
-                onclick="document.getElementById('plant-popup').close()">
-                ✕
-            </button>
+            <ul id="recipe-ingredients"></ul>
 
-            <h2 id="plant-name"></h2>
+            <h3>Cooking Instructions</h3>
 
-            <img id="plant-image" alt="Plant photo" hidden>
+            <p id="recipe-instructions"></p>
 
-            <div class="plant-details">
+        </div>
 
-                <p><strong>Scientific Name:</strong>
-                    <span id="plant-scientific"></span>
-                </p>
+    </dialog>
 
-                <p><strong>Conservation Status:</strong>
-                    <span id="plant-status"></span>
-                </p>
+    <!-- HELP POPUP -->
 
-                <p><strong>Distribution:</strong>
-                    <span id="plant-location"></span>
-                </p>
+    <dialog id="help-popup">
 
-                <p><strong>Habitat:</strong>
-                    <span id="plant-habitat"></span>
-                </p>
+        <button class="close-help"
+            onclick="document.getElementById('help-popup').close()">
+            ✕
+        </button>
 
-                <p><strong>Population:</strong>
-                    <span id="plant-population"></span>
-                </p>
+        <h2>How to Play</h2>
 
-                <h3>Interesting Facts</h3>
-                <p id="plant-facts"></p>
+        <h3>Movement</h3>
+        <p>
+            Use Arrow Keys, WASD or the on-screen directional
+            buttons to move around the park.
+        </p>
 
-            </div>
-        </dialog>
+        <h3>Interaction</h3>
+        <p>
+            Move near an interactive object, then press E
+            or click the interaction hint above your character.
+        </p>
 
-        <!-- Food Gallery Popup -->
-        <dialog id="food-popup">
+        <h3>Explore Wildlife</h3>
+        <p>
+            Interact with animal enclosures and plants
+            to discover information about them.
+        </p>
 
-            <button id="close-food"
-                onclick="document.getElementById('food-popup').close()">
-                ✕
-            </button>
+        <h3>Malaysian Food Gallery</h3>
+        <p>
+            Interact with food stalls to discover Malaysian recipes.
+        </p>
 
-            <h2 id="food-category"></h2>
+        <h3>Mini-Games</h3>
+        <p>
+            Visit the Wordle and River Escape stalls at the
+            Entrance Plaza. Press E or click the interaction
+            hint to start playing.
+        </p>
 
-            <div id="recipe-list"></div>
+        <h3>Park Guide</h3>
+        <p>
+            Visit the guide at the Entrance Plaza.
+        </p>
 
-            <div id="recipe-details" hidden>
-                <button id="back-to-recipes">← Back to Recipes</button>
+        <h3>Navigation</h3>
+        <p>
+            Follow the signboards to explore different areas.
+            Use the Map if you get lost.
+        </p>
 
-                <h2 id="recipe-name"></h2>
+        <h3>Fullscreen</h3>
+        <p>
+            Press F or click the fullscreen button
+            to enter or exit fullscreen.
+        </p>
 
-                <img id="recipe-image" src="" alt="Food image">
+        <h3>Touch Controls</h3>
+        <p>
+            Use the controller button in the header
+            to show or hide the on-screen movement buttons.
+        </p>
 
-                <p id="recipe-description"></p>
+    </dialog>
 
-                <div class="recipe-info">
-                    <p><strong>Cooking Time:</strong>
-                        <span id="recipe-time"></span>
-                    </p>
+    <!-- MINI-GAME POPUP -->
 
-                    <p><strong>Difficulty:</strong>
-                        <span id="recipe-difficulty"></span>
-                    </p>
+    <dialog id="minigame-popup" aria-label="Mini-game">
 
-                    <p><strong>Servings:</strong>
-                        <span id="recipe-servings"></span>
-                    </p>
-                </div>
+        <iframe
+            id="minigame-frame"
+            title="WildTrace Mini-game">
+        </iframe>
 
-                <h3>Ingredients</h3>
-                <ul id="recipe-ingredients"></ul>
+    </dialog>
 
-                <h3>Cooking Instructions</h3>
-                <p id="recipe-instructions"></p>
+    <script>
 
-            </div>
+        // Mini-game popup
+        const miniGamePopup =
+            document.getElementById("minigame-popup");
 
-        </dialog>
+        const miniGameFrame =
+            document.getElementById("minigame-frame");
 
-        <dialog id="help-popup">
+        function openMiniGame(url) {
 
-            <button class="close-help"
-                onclick="document.getElementById('help-popup').close()">
-                ✕
-            </button>
-
-            <h2>How to Play</h2>
-
-            <h3>Movement</h3>
-            <p>Use Arrow Keys or WASD to move around the park.</p>
-
-            <h3>Explore Wildlife</h3>
-            <p>Click on animals and plants to learn about them.</p>
-
-            <h3>Malaysian Food Gallery</h3>
-            <p>Click on food stalls to discover Malaysian recipes.</p>
-
-            <h3>Mini-Games</h3>
-            <p>Visit the Wordle stall at the Entrance Plaza to play.</p>
-
-            <h3>Park Guide</h3>
-            <p>Visit the guide at the Entrance Plaza.</p>
-
-            <h3>Navigation</h3>
-            <p>Follow the signboards to explore different areas.</p>
-
-        </dialog>
-
-        <script>
-            document.getElementById("help-btn").onclick = () => {
-                document.getElementById("help-popup").showModal();
-            };
-
-            const guideAnswers = {
-                controls: "Use the Arrow Keys or WASD to move around the park. Follow the signboards to visit different areas.",
-
-                interact: "Click on animals, plants, food stalls or other interactive objects to learn more about them.",
-
-                areas: "WildTrace has seven areas: Entrance Plaza, Forest Zone, Birdhouse, Reptile Zone, Marine Zone, Flora Greenhouse and Food Gallery.",
-
-                wildlife: "You can discover Malaysian animals and plants, including their scientific names, habitats, conservation status and interesting facts.",
-
-                food: "Visit the Food Gallery to discover 25 Malaysian recipes from five different food categories.",
-
-                games: "Visit the Wordle stall at the Entrance Plaza. Try to guess the hidden five-letter word within six attempts."
-            };
-
-            function guideAnswer(topic) {
-                document.getElementById("guide-answer").textContent =
-                    guideAnswers[topic];
+            if (document.querySelector("dialog[open]")) {
+                return;
             }
 
-            document.getElementById("guide-popup").addEventListener("close", () => {
+            miniGameFrame.src = url;
+            miniGamePopup.showModal();
+        }
+
+        function closeMiniGame() {
+            miniGameFrame.src = "about:blank";
+            miniGamePopup.close();
+        }
+
+        miniGamePopup.addEventListener("close", () => {
+
+            if (!miniGamePopup.open) {
+                miniGameFrame.src = "about:blank";
+            }
+
+            // Reset movement keys
+            if (typeof game !== "undefined") {
+                game.scene.getScenes(true).forEach(scene => {
+                    scene.input.keyboard?.resetKeys();
+                });
+            }
+
+            // Reset touch controls
+            if (typeof touchInput !== "undefined") {
+                touchInput.left = false;
+                touchInput.right = false;
+                touchInput.up = false;
+                touchInput.down = false;
+            }
+
+        });
+
+        // Press E to close an open popup
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key.toLowerCase() !== "e" || event.repeat) {
+                return;
+            }
+
+            const popup = document.querySelector("dialog[open]");
+
+            if (popup && popup.id !== "minigame-popup") {
+                event.preventDefault();
+                popup.close();
+            }
+
+        }, true);
+
+        // Fullscreen
+        async function toggleFullscreen() {
+
+            try {
+
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+
+            } catch (error) {
+                console.error("Fullscreen failed:", error);
+            }
+        }
+
+        document.getElementById("fullscreen-btn").onclick =
+            toggleFullscreen;
+
+        document.addEventListener("keydown", (event) => {
+
+            if (
+                event.key.toLowerCase() === "f" &&
+                !event.repeat &&
+                !document.querySelector("dialog[open]")
+            ) {
+                toggleFullscreen();
+            }
+
+        });
+
+        // Help button
+        document.getElementById("help-btn").onclick = () => {
+            document.getElementById("help-popup").showModal();
+        };
+
+        // Map button
+        document.getElementById("map-btn").onclick = () => {
+
+            const currentScene =
+                sessionStorage.getItem("currentScene") ||
+                "EntranceScene";
+
+            const zones = document.querySelectorAll(".map-zone");
+
+            zones.forEach(zone => {
+
+                zone.classList.remove("current");
+
+                if (zone.dataset.scene === currentScene) {
+
+                    zone.classList.add("current");
+
+                    document.getElementById(
+                        "map-current-location"
+                    ).textContent =
+                        "You are here: " + zone.textContent.trim();
+
+                }
+
+            });
+
+            document.getElementById("map-popup").showModal();
+        };
+
+        // Park Guide answers
+        const guideAnswers = {
+
+            controls: "Use Arrow Keys, WASD or the on-screen directional buttons to move around the park. Press F to toggle fullscreen.",
+
+            interact: "Move near an interactive object and press E or click the interaction hint above your character.",
+
+            areas: "WildTrace has seven areas: Entrance Plaza, Forest Zone, Birdhouse, Reptile Zone, Marine Zone, Flora Greenhouse and Food Gallery.",
+
+            wildlife: "You can discover Malaysian animals and plants, including their scientific names, habitats, conservation status and interesting facts.",
+
+            food: "Visit the Food Gallery to discover 25 Malaysian recipes from five different food categories.",
+
+            games: "Visit the Wordle and River Escape stalls at the Entrance Plaza. Guess a five-letter word within six attempts in Wordle, or avoid logs and survive as long as possible in River Escape."
+
+        };
+
+        function guideAnswer(topic) {
+
+            document.getElementById("guide-answer").textContent =
+                guideAnswers[topic];
+
+        }
+
+        // Reset Park Guide after closing
+        document.getElementById("guide-popup")
+            .addEventListener("close", () => {
+
                 document.getElementById("guide-answer").textContent =
                     "Hello! Welcome to WildTrace. What would you like to know?";
-            });
-        </script>
 
-        <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-        <script src="{{ url_for('static', filename='js/scenes/EntranceScene.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/scenes/WildlifeScene.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/scenes/GreenhouseScene.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/scenes/BirdScene.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/scenes/ReptileScene.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/scenes/MarineScene.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/scenes/FoodScene.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/game.js') }}"></script>
-    </body>
+            });
+
+    </script>
+
+    <!-- PHASER -->
+
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+
+    <!-- GAME SCENES -->
+
+    <script src="{{ url_for('static', filename='js/scenes/EntranceScene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scenes/WildlifeScene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scenes/GreenhouseScene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scenes/BirdScene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scenes/ReptileScene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scenes/MarineScene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scenes/FoodScene.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+
+</body>
 </html>
