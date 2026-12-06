@@ -1,4 +1,3 @@
-[English](README.md) | [한국어](README.ko.md)
 
 # WildTrace - Malaysian Wildlife Park
 
@@ -138,15 +137,7 @@ http://127.0.0.1:5000
 |---|---|
 | ![Wordle](screenshots/wordle.png) | ![River Escape](screenshots/riverEscape.png) |
 
-## 8. Future Improvements
-
-- Add more Malaysian animal and plant species.
-- Improve character designs and animations.
-- Add more educational mini-games.
-- Improve mobile compatibility.
-- Deploy the application online.
-
-## 9. Credits and Acknowledgements
+## 8. Credits and Acknowledgements
 
 - Phaser 3: https://phaser.io/
 - Flask: https://flask.palletsprojects.com/
@@ -157,7 +148,7 @@ http://127.0.0.1:5000
 - Wordle answer list: AI-generated words related to nature,
   wildlife, and exploration.
 
-## 10. License
+## 9. License
 
 This project is licensed under the MIT License.
 See the [LICENSE](LICENSE) file for details.
